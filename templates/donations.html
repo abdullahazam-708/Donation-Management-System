@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donation Management | Charity Care Admin</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom Theme Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-layout">
+        
+        <!-- ===================================================== -->
+        <!-- Sidebar (Exactly 8 Items)                             -->
+        <!-- ===================================================== -->
+        <aside class="dashboard-sidebar">
+            <div>
+                <div class="d-flex align-items-center justify-content-between">
+                    <a href="{{ url_for('dashboard') }}" class="sidebar-brand flex-grow-1 mb-0 border-0 pb-2">
+                        <i class="bi bi-heart-pulse-fill"></i>
+                        <div>
+                            <div class="sidebar-brand-text">Charity Care</div>
+                            <small class="text-white-50" style="font-size: 0.72rem; letter-spacing: 0.5px;">ADMIN PANEL</small>
+                        </div>
+                    </a>
+                    <button class="btn btn-outline-light btn-sm d-lg-none ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarCollapseMenu" aria-expanded="false" aria-controls="sidebarCollapseMenu" aria-label="Toggle Navigation">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                </div>
+                <div class="border-bottom border-secondary opacity-25 mb-3 d-none d-lg-block"></div>
+
+                <div class="collapse d-lg-block" id="sidebarCollapseMenu">
+                <ul class="sidebar-menu">
+                    <!-- Item 1: Dashboard -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <!-- Item 2: Donor Management -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('donor_management') }}" class="sidebar-link">
+                            <i class="bi bi-people-fill"></i>
+                            <span>Donor Management</span>
+                        </a>
+                    </li>
+                    <!-- Item 3: Donation Management -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('donation_management') }}" class="sidebar-link active">
+                            <i class="bi bi-cash-coin"></i>
+                            <span>Donation Management</span>
+                        </a>
+                    </li>
+                    <!-- Item 4: Campaign Management -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('campaign_management') }}" class="sidebar-link">
+                            <i class="bi bi-flag-fill"></i>
+                            <span>Campaign Management</span>
+                        </a>
+                    </li>
+                    <!-- Item 5: Beneficiary Management -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('beneficiary_management') }}" class="sidebar-link">
+                            <i class="bi bi-person-heart"></i>
+                            <span>Beneficiary Management</span>
+                        </a>
+                    </li>
+                    <!-- Item 6: Reports -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('reports') }}" class="sidebar-link">
+                            <i class="bi bi-bar-chart-line-fill"></i>
+                            <span>Reports</span>
+                        </a>
+                    </li>
+                    <!-- Item 7: Settings -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('settings') }}" class="sidebar-link">
+                            <i class="bi bi-gear-fill"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                    <!-- Item 8: Logout -->
+                    <li class="sidebar-item mt-3">
+                        <a href="{{ url_for('logout') }}" class="sidebar-link sidebar-link-logout">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+                </div>
+            </div>
+
+            <div class="pt-3 border-top border-secondary text-white-50 small">
+                <div class="fw-semibold text-white small">Charity Care Foundation</div>
+                <div style="font-size: 0.75rem;">Admin Portal &copy; 2026</div>
+            </div>
+        </aside>
+
+        <!-- ===================================================== -->
+        <!-- Main Area                                             -->
+        <!-- ===================================================== -->
+        <main class="dashboard-main">
+
+            <!-- Top Navigation Bar -->
+            <header class="dashboard-topbar">
+                <form class="topbar-search-form" method="GET" action="{{ url_for('donation_management') }}">
+                    <i class="bi bi-search topbar-search-icon"></i>
+                    <input type="text" class="topbar-search-input" name="q" value="{{ q or '' }}" placeholder="Search donations by donor, campaign, or ID..." aria-label="Search">
+                </form>
+
+                <div class="topbar-right">
+                    <div class="topbar-date">
+                        <i class="bi bi-calendar3" style="color: var(--champagne-gold);"></i>
+                        <span>{{ current_date }}</span>
+                    </div>
+
+                    <div class="dropdown">
+                        <button type="button" class="notification-btn" data-bs-toggle="dropdown" aria-expanded="false" title="System Notifications">
+                            <i class="bi bi-bell-fill"></i>
+                            {% if notification_count > 0 %}<span class="notification-badge"></span>{% endif %}
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-0 mt-2" style="width: 320px; overflow: hidden;">
+                            <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center" style="background-color: var(--warm-ivory);">
+                                <span class="fw-bold small" style="color: var(--dark-charcoal);">Recent Activity</span>
+                                <span class="badge rounded-pill" style="background-color: var(--emerald-green);">{{ notification_count }} Alerts</span>
+                            </div>
+                            <div style="max-height: 280px; overflow-y: auto;">
+                                {% if admin_notifications %}
+                                    {% for n in admin_notifications %}
+                                    <a href="{{ n.url }}" class="dropdown-item py-2 px-3 border-bottom text-wrap">
+                                        <div class="d-flex align-items-start gap-2">
+                                            <i class="bi {{ n.icon }} mt-1"></i>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-semibold small text-dark">{{ n.title }}</div>
+                                                <div class="text-muted" style="font-size: 0.75rem;">{{ n.subtitle }} &bull; {{ n.date }}</div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="p-3 text-center text-muted small">No recent notifications.</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="{{ url_for('settings') }}" class="admin-profile-pill text-decoration-none" title="Admin Profile & Settings">
+                        <div class="admin-avatar">
+                            {{ session.get('admin_name', 'A')[0]|upper }}
+                        </div>
+                        <div class="d-none d-sm-block">
+                            <div class="fw-bold small text-dark">Welcome, Admin</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">{{ session.get('admin_email', 'admin@charity.com') }}</div>
+                        </div>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="dashboard-content">
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'danger' or category == 'error' else category }} alert-dismissible fade show small mb-4" role="alert">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                                <div>{{ message }}</div>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Title & Action Bar -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1" style="color: var(--dark-charcoal);">
+                            <i class="bi bi-cash-coin me-2" style="color: var(--emerald-green);"></i>Donation Management
+                        </h2>
+                        <p class="text-muted small mb-0">Record, verify, and monitor charitable transactions linked to donors and campaigns.</p>
+                    </div>
+                    <button type="button" class="btn btn-emerald" data-bs-toggle="modal" data-bs-target="#addDonationModal">
+                        <i class="bi bi-plus-circle-fill"></i> Add Donation
+                    </button>
+                </div>
+
+                <!-- Automatic Total Summary Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="kpi-summary-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small fw-bold text-uppercase">Total Filtered Amount</div>
+                                    <h4 class="fw-bold mb-0 text-dark">PKR {{ "{:,.2f}".format(total_filtered_amount) }}</h4>
+                                </div>
+                                <div class="rounded-circle p-2" style="background-color: var(--sage-green); color: var(--emerald-green);">
+                                    <i class="bi bi-wallet2 fs-5"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="kpi-summary-card kpi-gold">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small fw-bold text-uppercase">Completed Donations Total</div>
+                                    <h4 class="fw-bold mb-0" style="color: var(--emerald-green);">PKR {{ "{:,.2f}".format(total_completed_amount) }}</h4>
+                                </div>
+                                <div class="rounded-circle p-2" style="background-color: #fcf4e4; color: #b89855;">
+                                    <i class="bi bi-check-circle-fill fs-5"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="kpi-summary-card kpi-charcoal">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small fw-bold text-uppercase">Total Matching Records</div>
+                                    <h4 class="fw-bold mb-0 text-dark">{{ total_count }} Entries</h4>
+                                </div>
+                                <div class="rounded-circle p-2" style="background-color: #edece9; color: var(--dark-charcoal);">
+                                    <i class="bi bi-receipt fs-5"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search and Filters Form -->
+                <div class="card filter-panel-card mb-4">
+                    <div class="card-body p-3">
+                        <form method="GET" action="{{ url_for('donation_management') }}" class="row g-3 align-items-end">
+                            <div class="col-lg-3 col-md-6">
+                                <label class="form-label small text-muted mb-1">Search Keywords</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                    <input type="text" class="form-control" name="q" value="{{ q or '' }}" placeholder="Donor, campaign, method, ID...">
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-md-6">
+                                <label class="form-label small text-muted mb-1">Filter by Campaign</label>
+                                <select class="form-select form-select-sm" name="campaign_id">
+                                    <option value="">All Campaigns</option>
+                                    {% for c in campaigns_list %}
+                                    <option value="{{ c.campaign_id }}" {% if campaign_filter|string == c.campaign_id|string %}selected{% endif %}>
+                                        {{ c.campaign_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-lg-2 col-md-6">
+                                <label class="form-label small text-muted mb-1">Status</label>
+                                <select class="form-select form-select-sm" name="status">
+                                    <option value="">All Statuses</option>
+                                    <option value="Completed" {% if status_filter == 'Completed' %}selected{% endif %}>Completed</option>
+                                    <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                                    <option value="Failed" {% if status_filter == 'Failed' %}selected{% endif %}>Failed</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-3 col-md-6">
+                                <label class="form-label small text-muted mb-1">Date Range</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="date" class="form-control" name="date_from" value="{{ date_from or '' }}" title="From Date">
+                                    <span class="input-group-text">to</span>
+                                    <input type="date" class="form-control" name="date_to" value="{{ date_to or '' }}" title="To Date">
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-md-12 d-flex gap-2">
+                                <button type="submit" class="btn btn-emerald btn-sm flex-grow-1" title="Apply Filter">
+                                    <i class="bi bi-funnel-fill"></i> Filter
+                                </button>
+                                {% if q or campaign_filter or status_filter or date_from or date_to %}
+                                <a href="{{ url_for('donation_management') }}" class="btn btn-soft-secondary btn-sm" title="Clear Filters">
+                                    <i class="bi bi-x-lg"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Donations Data Table -->
+                <div class="card data-table-card">
+                    <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+                        <span class="fw-bold" style="color: var(--dark-charcoal);">
+                            <i class="bi bi-table me-2" style="color: var(--emerald-green);"></i>Donation Records
+                        </span>
+                        <span class="badge rounded-pill px-3 py-2" style="background-color: var(--sage-green); color: var(--emerald-green); font-size: 0.82rem;">
+                            {{ total_count }} Transactions
+                        </span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-theme-head">
+                                <tr>
+                                    <th class="ps-4">Donation ID</th>
+                                    <th>Donor Name</th>
+                                    <th>Campaign Name</th>
+                                    <th>Donation Amount</th>
+                                    <th>Donation Date</th>
+                                    <th>Payment Method</th>
+                                    <th>Donation Status</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody style="font-size: 0.92rem;">
+                                {% if donations %}
+                                    {% for dn in donations %}
+                                    <tr>
+                                        <td class="ps-4 fw-bold" style="color: var(--emerald-green);">#{{ dn.donation_id }}</td>
+                                        <td class="fw-semibold">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <i class="bi bi-person-circle text-muted"></i>
+                                                <span>{{ dn.donor_name }}</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge px-2 py-1" style="background-color: var(--sage-green); color: var(--emerald-green); font-weight: 600;">
+                                                {{ dn.campaign_name }}
+                                            </span>
+                                        </td>
+                                        <td class="fw-bold" style="color: var(--dark-charcoal);">
+                                            PKR {{ "{:,.2f}".format(dn.donation_amount) }}
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-muted border">
+                                                {{ dn.donation_date_str }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="small text-muted">
+                                                <i class="bi bi-credit-card me-1"></i>{{ dn.payment_method }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if dn.donation_status == 'Completed' %}
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1">
+                                                    <i class="bi bi-check-circle-fill me-1"></i>Completed
+                                                </span>
+                                            {% elif dn.donation_status == 'Pending' %}
+                                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-2 py-1">
+                                                    <i class="bi bi-clock-history me-1"></i>Pending
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-2 py-1">
+                                                    <i class="bi bi-x-circle-fill me-1"></i>{{ dn.donation_status }}
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <div class="btn-group btn-group-sm">
+                                                <button type="button" class="btn btn-action-view" onclick="viewDonation({{ dn.donation_id }})" title="View Details">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-action-edit" onclick="openEditDonation({{ dn.donation_id }})" title="Edit Donation">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-action-delete" data-id="{{ dn.donation_id }}" data-donor="{{ dn.donor_name }}" data-amount="{{ dn.donation_amount }}" onclick="openDeleteDonation(this)" title="Delete Donation">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="8" class="text-center py-5 text-muted">
+                                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                            No donation records matched your search criteria.
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- Add Donation Modal                                        -->
+    <!-- ========================================================= -->
+    <div class="modal fade" id="addDonationModal" tabindex="-1" aria-labelledby="addDonationModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <form action="{{ url_for('add_donation') }}" method="POST">
+                    <div class="modal-header modal-header-theme px-4 py-3">
+                        <h5 class="modal-title fw-bold" id="addDonationModalLabel" style="color: var(--emerald-green);">
+                            <i class="bi bi-cash-coin me-1"></i> Record New Donation
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body py-3">
+                        <!-- Select Donor -->
+                        <div class="mb-3">
+                            <label class="form-label">Select Donor <span class="text-danger">*</span></label>
+                            <select class="form-select" name="donor_id" required>
+                                <option value="">-- Choose Donor --</option>
+                                {% for d in donors_list %}
+                                <option value="{{ d.donor_id }}">{{ d.full_name }} ({{ d.email }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Select Campaign -->
+                        <div class="mb-3">
+                            <label class="form-label">Target Campaign <span class="text-danger">*</span></label>
+                            <select class="form-select" name="campaign_id" required>
+                                <option value="">-- Choose Campaign --</option>
+                                {% for c in campaigns_list %}
+                                <option value="{{ c.campaign_id }}">{{ c.campaign_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Donation Amount -->
+                        <div class="mb-3">
+                            <label class="form-label">Donation Amount (PKR) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">PKR</span>
+                                <input type="number" step="0.01" min="1" class="form-control" name="donation_amount" placeholder="e.g. 25000" required>
+                            </div>
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div class="mb-3">
+                            <label class="form-label">Payment Method <span class="text-danger">*</span></label>
+                            <select class="form-select" name="payment_method" required>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                                <option value="EasyPaisa">EasyPaisa</option>
+                                <option value="JazzCash">JazzCash</option>
+                                <option value="Credit Card">Credit Card</option>
+                                <option value="Debit Card">Debit Card</option>
+                                <option value="Cash">Cash</option>
+                            </select>
+                        </div>
+
+                        <!-- Status & Date -->
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Status <span class="text-danger">*</span></label>
+                                <select class="form-select" name="donation_status" required>
+                                    <option value="Completed" selected>Completed</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Failed">Failed</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Donation Date</label>
+                                <input type="datetime-local" class="form-control" name="donation_date">
+                                <small class="text-muted" style="font-size: 0.72rem;">Leave empty for current time.</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top-0 pt-0">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-emerald btn-sm">Save Donation Record</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- Edit Donation Modal                                       -->
+    <!-- ========================================================= -->
+    <div class="modal fade" id="editDonationModal" tabindex="-1" aria-labelledby="editDonationModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <form id="editDonationForm" method="POST">
+                    <div class="modal-header modal-header-theme px-4 py-3">
+                        <h5 class="modal-title fw-bold" id="editDonationModalLabel" style="color: var(--emerald-green);">
+                            <i class="bi bi-pencil-square me-1"></i> Edit Donation Record
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body py-3">
+                        <input type="hidden" id="edit_donation_id">
+                        
+                        <!-- Select Donor -->
+                        <div class="mb-3">
+                            <label class="form-label">Donor <span class="text-danger">*</span></label>
+                            <select class="form-select" id="edit_donor_id" name="donor_id" required>
+                                {% for d in donors_list %}
+                                <option value="{{ d.donor_id }}">{{ d.full_name }} ({{ d.email }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Select Campaign -->
+                        <div class="mb-3">
+                            <label class="form-label">Campaign <span class="text-danger">*</span></label>
+                            <select class="form-select" id="edit_campaign_id" name="campaign_id" required>
+                                {% for c in campaigns_list %}
+                                <option value="{{ c.campaign_id }}">{{ c.campaign_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Donation Amount -->
+                        <div class="mb-3">
+                            <label class="form-label">Donation Amount (PKR) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">PKR</span>
+                                <input type="number" step="0.01" min="1" class="form-control" id="edit_donation_amount" name="donation_amount" required>
+                            </div>
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div class="mb-3">
+                            <label class="form-label">Payment Method <span class="text-danger">*</span></label>
+                            <select class="form-select" id="edit_payment_method" name="payment_method" required>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                                <option value="EasyPaisa">EasyPaisa</option>
+                                <option value="JazzCash">JazzCash</option>
+                                <option value="Credit Card">Credit Card</option>
+                                <option value="Debit Card">Debit Card</option>
+                                <option value="Cash">Cash</option>
+                            </select>
+                        </div>
+
+                        <!-- Status & Date -->
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Status <span class="text-danger">*</span></label>
+                                <select class="form-select" id="edit_donation_status" name="donation_status" required>
+                                    <option value="Completed">Completed</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Failed">Failed</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Date (Optional)</label>
+                                <input type="text" class="form-control" id="edit_donation_date" name="donation_date" placeholder="YYYY-MM-DD HH:MM:SS">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top-0 pt-0">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-emerald btn-sm">Update Donation</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- View Donation Modal                                       -->
+    <!-- ========================================================= -->
+    <div class="modal fade" id="viewDonationModal" tabindex="-1" aria-labelledby="viewDonationModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header modal-header-theme px-4 py-3">
+                    <h5 class="modal-title fw-bold" id="viewDonationModalLabel" style="color: var(--emerald-green);">
+                        <i class="bi bi-receipt me-1"></i> Donation Transaction Details
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-3" id="viewDonationContent">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-success" role="status"></div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- Delete Donation Confirmation Modal                        -->
+    <!-- ========================================================= -->
+    <div class="modal fade" id="deleteDonationModal" tabindex="-1" aria-labelledby="deleteDonationModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <form id="deleteDonationForm" method="POST">
+                    <div class="modal-header border-bottom-0 pb-0">
+                        <h5 class="modal-title fw-bold text-danger" id="deleteDonationModalLabel">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i> Confirm Donation Removal
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body py-3">
+                        <p class="mb-2">Are you sure you want to permanently delete donation record <strong id="delete_donation_info"></strong>?</p>
+                        <div class="small text-muted p-2 rounded bg-light border">
+                            <i class="bi bi-arrow-repeat text-success me-1"></i>
+                            <strong>Balance Update:</strong> Deleting this record will automatically recalculate and update the campaign's collected total.
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top-0 pt-0">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger btn-sm">Yes, Delete</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <!-- JavaScript Handlers for Modals -->
+    <script>
+        function openEditDonation(donationId) {
+            fetch(`/api/donations/${donationId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const dn = data.donation;
+                        document.getElementById('edit_donation_id').value = dn.donation_id;
+                        document.getElementById('edit_donor_id').value = dn.donor_id;
+                        document.getElementById('edit_campaign_id').value = dn.campaign_id;
+                        document.getElementById('edit_donation_amount').value = dn.donation_amount_float;
+                        document.getElementById('edit_payment_method').value = dn.payment_method;
+                        document.getElementById('edit_donation_status').value = dn.donation_status;
+                        document.getElementById('edit_donation_date').value = dn.donation_date_str;
+                        document.getElementById('editDonationForm').action = `/donations/edit/${dn.donation_id}`;
+                        const modal = new bootstrap.Modal(document.getElementById('editDonationModal'));
+                        modal.show();
+                    } else {
+                        alert(data.message);
+                    }
+                })
+                .catch(err => alert('Failed to fetch donation details: ' + err));
+        }
+
+        function viewDonation(donationId) {
+            const container = document.getElementById('viewDonationContent');
+            container.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-success" role="status"></div></div>';
+            const modal = new bootstrap.Modal(document.getElementById('viewDonationModal'));
+            modal.show();
+
+            fetch(`/api/donations/${donationId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const dn = data.donation;
+                        container.innerHTML = `
+                            <div class="list-group list-group-flush small">
+                                <div class="list-group-item d-flex justify-content-between px-0 py-2">
+                                    <span class="text-muted">Transaction ID:</span>
+                                    <span class="fw-bold">#${dn.donation_id}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between px-0 py-2">
+                                    <span class="text-muted">Donor:</span>
+                                    <span class="fw-bold">${dn.donor_name} (${dn.donor_email})</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between px-0 py-2">
+                                    <span class="text-muted">Campaign:</span>
+                                    <span class="fw-bold" style="color: var(--emerald-green);">${dn.campaign_name}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between px-0 py-2">
+                                    <span class="text-muted">Amount:</span>
+                                    <span class="fw-bold fs-6 text-success">PKR ${Number(dn.donation_amount).toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between px-0 py-2">
+                                    <span class="text-muted">Payment Method:</span>
+                                    <span class="fw-bold">${dn.payment_method}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between px-0 py-2">
+                                    <span class="text-muted">Status:</span>
+                                    <span class="badge ${dn.donation_status === 'Completed' ? 'bg-success' : 'bg-warning'}">${dn.donation_status}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between px-0 py-2">
+                                    <span class="text-muted">Recorded Date:</span>
+                                    <span class="fw-bold">${dn.donation_date_str}</span>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        container.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
+                    }
+                })
+                .catch(err => {
+                    container.innerHTML = `<div class="alert alert-danger">Error loading details: ${err}</div>`;
+                });
+        }
+
+        function openDeleteDonation(btn) {
+            const donationId = btn.dataset.id;
+            const donorName = btn.dataset.donor;
+            const amount = btn.dataset.amount;
+            document.getElementById('delete_donation_info').textContent = `#${donationId} from ${donorName} (PKR ${Number(amount).toLocaleString()})`;
+            document.getElementById('deleteDonationForm').action = `/donations/delete/${donationId}`;
+            const modal = new bootstrap.Modal(document.getElementById('deleteDonationModal'));
+            modal.show();
+        }
+    </script>
+</body>
+</html>

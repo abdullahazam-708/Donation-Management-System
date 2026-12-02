@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charity Care | Charity Donation Management System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom Theme Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- 1. Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#hero">
+                <i class="bi bi-heart-pulse-fill"></i>
+                <span>Charity Care</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#hero">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#campaigns">Campaigns</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#how-it-works">How It Works</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#why-choose-us">Why Choose Us</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#stats">Statistics</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="{{ url_for('signup') }}" class="btn btn-emerald btn-sm">
+                        <i class="bi bi-person-plus-fill"></i> Get Started
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-nav-outline btn-sm">
+                        <i class="bi bi-shield-lock-fill"></i> Admin Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2. Hero Section -->
+    <header id="hero" class="hero-section">
+        <div class="container">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <span class="hero-badge">
+                        <i class="bi bi-heart-fill me-1"></i> Community Humanitarian Initiative
+                    </span>
+                    <h1 class="hero-title">Making a Difference, One Donation at a Time</h1>
+                    <p class="hero-subtitle">Together, we can create hope, support communities and transform lives.</p>
+                    <div class="hero-buttons">
+                        <a href="{{ url_for('signup') }}" class="btn btn-gold btn-lg">
+                            <i class="bi bi-arrow-right-circle-fill"></i> Get Started
+                        </a>
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-custom btn-lg">
+                            <i class="bi bi-shield-lock-fill"></i> Admin Login
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-5 d-none d-lg-block">
+                    <div class="hero-highlight-card">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="small fw-bold text-uppercase" style="color: var(--champagne-gold); letter-spacing: 1px;">
+                                <i class="bi bi-activity me-1"></i> Live Impact Snapshot
+                            </span>
+                            <span class="badge rounded-pill" style="background-color: rgba(220, 235, 226, 0.2); color: var(--sage-green);">
+                                Live Updates
+                            </span>
+                        </div>
+                        <div class="row g-3 text-center">
+                            <div class="col-6">
+                                <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.08);">
+                                    <div class="fs-3 fw-bold text-white">{{ stats.active_campaigns }}</div>
+                                    <div class="small" style="color: var(--sage-green);">Active Campaigns</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.08);">
+                                    <div class="fs-3 fw-bold" style="color: var(--champagne-gold);">{{ stats.total_donors }}</div>
+                                    <div class="small" style="color: var(--sage-green);">Verified Donors</div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="p-3 rounded-3 d-flex justify-content-between align-items-center" style="background: rgba(255,255,255,0.08);">
+                                    <span class="small" style="color: var(--sage-green);">Total Funds Tracked</span>
+                                    <span class="fw-bold fs-5 text-white">PKR {{ "{:,.0f}".format(stats.total_amount) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 3. About Our Mission Section -->
+    <section id="about" class="section-padding bg-white">
+        <div class="container">
+            <div class="text-center">
+                <p class="section-tag">Who We Are</p>
+                <h2 class="section-title">About Our Mission</h2>
+                <p class="section-subtitle">
+                    Charity Care is a dedicated humanitarian platform connecting generous donors with verified families and communities in need across Pakistan.
+                </p>
+            </div>
+
+            <div class="row align-items-center g-4 mt-1 mb-5">
+                <div class="col-lg-6">
+                    <div class="mission-photo-frame">
+                        <img src="{{ url_for('static', filename='images/mission-charity.jpg') }}" alt="Charity Care volunteers distributing food and educational books to local families">
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="ps-lg-3">
+                        <span class="badge rounded-pill px-3 py-2 mb-3" style="background-color: var(--sage-green); color: var(--emerald-green); font-weight: 700;">
+                            <i class="bi bi-heart-fill me-1"></i> Compassion Backed by Accountability
+                        </span>
+                        <h3 class="fw-bold mb-3" style="color: var(--dark-charcoal);">Empowering Communities Through Transparent Giving</h3>
+                        <p class="text-muted mb-4">
+                            Every rupee contributed through our platform is carefully recorded, tracked against campaign targets, and directed toward verified families needing medical treatment, clean drinking water, food rations, and educational scholarships.
+                        </p>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <div class="p-3 rounded-3 border" style="background-color: var(--warm-ivory); border-color: var(--sage-green) !important;">
+                                    <div class="fw-bold mb-1" style="color: var(--emerald-green);"><i class="bi bi-check-circle-fill me-1"></i> Direct Aid</div>
+                                    <div class="small text-muted">Zero middlemen between donors and verified families.</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="p-3 rounded-3 border" style="background-color: var(--warm-ivory); border-color: var(--sage-green) !important;">
+                                    <div class="fw-bold mb-1" style="color: var(--emerald-green);"><i class="bi bi-patch-check-fill me-1"></i> Verified Records</div>
+                                    <div class="small text-muted">Real-time campaign progress and transparent impact tracking.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="mission-card">
+                        <div class="mission-icon-wrap">
+                            <i class="bi bi-bullseye"></i>
+                        </div>
+                        <h4>Targeted Relief</h4>
+                        <p class="text-muted mb-0">
+                            Every rupee is channeled directly to verified campaigns addressing urgent healthcare, orphan education, clean water, and emergency nutritional supplies.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mission-card">
+                        <div class="mission-icon-wrap">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <h4>100% Transparency</h4>
+                        <p class="text-muted mb-0">
+                            Our structured management system keeps a clear record of every contribution so donors can follow campaign funds, beneficiary support, and progress.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mission-card">
+                        <div class="mission-icon-wrap">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <h4>Community Empowerment</h4>
+                        <p class="text-muted mb-0">
+                            We believe in sustainable charity that breaks poverty cycles through structured education scholarships, medical access, and community infrastructure.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Our Charity Campaigns Section -->
+    <section id="campaigns" class="section-padding" style="background-color: var(--warm-ivory);">
+        <div class="container">
+            <div class="text-center">
+                <p class="section-tag">Active Causes</p>
+                <h2 class="section-title">Our Charity Campaigns</h2>
+                <p class="section-subtitle">
+                    Explore our active and completed campaigns updated in real time. Your contribution creates measurable change.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                {% if campaigns %}
+                    {% for c in campaigns %}
+                    <div class="col-lg-4 col-md-6">
+                        <div class="campaign-card">
+                            <div class="campaign-header">
+                                <span class="fw-bold">
+                                    <i class="bi bi-tag-fill me-1"></i> Campaign #{{ c.campaign_id }}
+                                </span>
+                                <span class="campaign-status-badge {% if c.campaign_status == 'Completed' %}campaign-status-completed{% endif %}">
+                                    {{ c.campaign_status }}
+                                </span>
+                            </div>
+                            <div class="campaign-body">
+                                <h3 class="campaign-name">{{ c.campaign_name }}</h3>
+                                <p class="campaign-desc">{{ c.description }}</p>
+
+                                <div class="campaign-metrics">
+                                    <div class="row text-center mb-2">
+                                        <div class="col-6 border-end">
+                                            <div class="metric-label">Target</div>
+                                            <div class="metric-value">PKR {{ "{:,.0f}".format(c.target_amount_val) }}</div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="metric-label">Collected</div>
+                                            <div class="metric-value metric-collected">PKR {{ "{:,.0f}".format(c.collected_amount_val) }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="progress-custom">
+                                        <div class="progress-bar-custom" style="width: {{ c.progress_percentage }}%; height: 100%;"></div>
+                                    </div>
+                                    <div class="progress-text">
+                                        <span>Progress</span>
+                                        <span>{{ c.progress_percentage }}% Funded</span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-auto d-flex justify-content-between align-items-center text-muted small pt-2 border-top">
+                                    <span><i class="bi bi-calendar-event me-1"></i> Start: {{ c.start_date }}</span>
+                                    <span><i class="bi bi-calendar-check me-1"></i> End: {{ c.end_date }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="col-12 text-center py-5">
+                        <p class="text-muted">No active campaigns are available at the moment.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. How It Works Section -->
+    <section id="how-it-works" class="section-padding bg-white">
+        <div class="container">
+            <div class="text-center">
+                <p class="section-tag">Simple Process</p>
+                <h2 class="section-title">How It Works</h2>
+                <p class="section-subtitle">
+                    A streamlined, four-step management framework designed for accountability, security, and maximum impact.
+                </p>
+            </div>
+
+            <div class="row g-4 mt-2">
+                <div class="col-lg-3 col-md-6">
+                    <div class="step-card">
+                        <div class="step-number">1</div>
+                        <div class="step-icon-wrap">
+                            <i class="bi bi-search"></i>
+                        </div>
+                        <h5 class="fw-bold">Identify Need</h5>
+                        <p class="text-muted small">
+                            Local charity coordinators identify deserving families and record their assistance needs securely.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="step-card">
+                        <div class="step-number">2</div>
+                        <div class="step-icon-wrap">
+                            <i class="bi bi-megaphone-fill"></i>
+                        </div>
+                        <h5 class="fw-bold">Launch Campaign</h5>
+                        <p class="text-muted small">
+                            Administrators verify documentation and publish campaigns with clear financial targets and milestones.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="step-card">
+                        <div class="step-number">3</div>
+                        <div class="step-icon-wrap">
+                            <i class="bi bi-wallet2"></i>
+                        </div>
+                        <h5 class="fw-bold">Donation Collection</h5>
+                        <p class="text-muted small">
+                            Donors contribute securely through multiple payment methods with instant record logging.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="step-card">
+                        <div class="step-number">4</div>
+                        <div class="step-icon-wrap">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </div>
+                        <h5 class="fw-bold">Direct Delivery</h5>
+                        <p class="text-muted small">
+                            Funds and aid are distributed directly to registered beneficiaries with full audit transparency.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Why Choose Us Section -->
+    <section id="why-choose-us" class="section-padding" style="background-color: var(--sage-light);">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <p class="section-tag">Accountability & Integrity</p>
+                    <h2 class="section-title">Why Choose Us?</h2>
+                    <p class="mb-4 text-muted">
+                        Unlike conventional charity models that lack clear visibility, our platform combines thorough recipient verification with transparent governance to guarantee your donations make their intended impact.
+                    </p>
+
+                    <div class="feature-box">
+                        <div class="feature-icon-wrap">
+                            <i class="bi bi-clipboard2-check"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Verified Financial Accuracy</h5>
+                            <p class="text-muted small mb-0">Every donation is accurately linked to its contributor and designated campaign for complete accountability.</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-icon-wrap">
+                            <i class="bi bi-patch-check-fill"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Zero Intermediary Leakage</h5>
+                            <p class="text-muted small mb-0">All campaign proceeds are directly earmarked for beneficiary assistance, eliminating unwarranted administrative deductions.</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-icon-wrap">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Dedicated Governance &amp; Care</h5>
+                            <p class="text-muted small mb-0">Maintained with strict ethical oversight ensuring high standards of donor trust, privacy, and community compliance.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-lg p-4 rounded-4" style="background-color: var(--white);">
+                        <h4 class="fw-bold text-center mb-3" style="color: var(--emerald-green);">
+                            <i class="bi bi-shield-shaded me-2"></i> Transparency Commitment
+                        </h4>
+                        <p class="text-muted text-center small mb-4">
+                            Real-time tracking of community resources, from donation entry to direct family delivery.
+                        </p>
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                                <span><i class="bi bi-check2-circle text-success me-2"></i> Verified Beneficiary Screening</span>
+                                <span class="badge bg-success rounded-pill">100% Verified</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                                <span><i class="bi bi-check2-circle text-success me-2"></i> Live Campaign Balance Tracking</span>
+                                <span class="badge bg-success rounded-pill">Live</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                                <span><i class="bi bi-check2-circle text-success me-2"></i> Protected Administrator Access</span>
+                                <span class="badge bg-success rounded-pill">Secured</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                                <span><i class="bi bi-check2-circle text-success me-2"></i> Multi-channel Donor Records</span>
+                                <span class="badge bg-success rounded-pill">Active</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Statistics Section -->
+    <section id="stats" class="stats-section">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="badge px-3 py-2 text-uppercase mb-2" style="background-color: var(--champagne-gold); color: var(--dark-charcoal); font-weight: 700;">
+                    Live Community Impact
+                </span>
+                <h2 class="text-white fw-bold">Impact by the Numbers</h2>
+                <p style="color: var(--sage-green);">Real-time figures reflecting verified contributions and active relief campaigns.</p>
+            </div>
+
+            <div class="row g-4 justify-content-center">
+                <div class="col-lg-4 col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="bi bi-cash-stack"></i>
+                        </div>
+                        <div class="stat-number">{{ stats.total_donations }}</div>
+                        <div class="stat-title">Total Donations</div>
+                        <p class="small mb-0 mt-2" style="color: var(--sage-green);">
+                            Over PKR {{ "{:,.0f}".format(stats.total_amount) }} collected
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <div class="stat-number">{{ stats.total_donors }}</div>
+                        <div class="stat-title">Total Donors</div>
+                        <p class="small mb-0 mt-2" style="color: var(--sage-green);">
+                            Registered & verified contributors
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="bi bi-heart-pulse-fill"></i>
+                        </div>
+                        <div class="stat-number">{{ stats.active_campaigns }}</div>
+                        <div class="stat-title">Active Campaigns</div>
+                        <p class="small mb-0 mt-2" style="color: var(--sage-green);">
+                            Currently accepting donations
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. Footer -->
+    <footer class="footer-custom">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="navbar-brand text-white mb-3">
+                        <i class="bi bi-heart-pulse-fill text-warning"></i>
+                        <span>Charity Care</span>
+                    </div>
+                    <p class="small mb-3">
+                        Charity Care is a trusted charitable platform dedicated to bringing transparency, efficiency, and compassion to community giving across Pakistan.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge" style="background-color: var(--emerald-green); color: var(--white);">Verified Aid</span>
+                        <span class="badge" style="background-color: var(--emerald-green); color: var(--white);">100% Transparent</span>
+                        <span class="badge" style="background-color: var(--emerald-green); color: var(--white);">Direct Impact</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="footer-heading">Quick Links</h5>
+                    <ul class="footer-links">
+                        <li><a href="#hero"><i class="bi bi-chevron-right small"></i> Home</a></li>
+                        <li><a href="#about"><i class="bi bi-chevron-right small"></i> About Us</a></li>
+                        <li><a href="#campaigns"><i class="bi bi-chevron-right small"></i> Campaigns</a></li>
+                        <li><a href="#how-it-works"><i class="bi bi-chevron-right small"></i> How It Works</a></li>
+                        <li><a href="#why-choose-us"><i class="bi bi-chevron-right small"></i> Why Choose Us</a></li>
+                        <li><a href="#stats"><i class="bi bi-chevron-right small"></i> Statistics</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-heading">Portals</h5>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('signup') }}"><i class="bi bi-chevron-right small"></i> Get Started / Register</a></li>
+                        <li><a href="{{ url_for('login') }}"><i class="bi bi-chevron-right small"></i> Admin Login</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-heading">Contact Us</h5>
+                    <div class="contact-item">
+                        <i class="bi bi-geo-alt-fill"></i>
+                        <span class="small">Charity Care Center, Gulberg III, Lahore, Punjab, Pakistan</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="bi bi-telephone-fill"></i>
+                        <span class="small">+92 (542) 920051</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="bi bi-envelope-fill"></i>
+                        <span class="small">admin@charity.com / contact@charitycare.org</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom text-center">
+                <p class="mb-0">
+                    &copy; 2026 Charity Care — Charity Donation Management System. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JavaScript Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

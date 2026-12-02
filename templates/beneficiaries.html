@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beneficiary Management | Charity Care Admin</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom Theme Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-layout">
+        
+        <!-- ===================================================== -->
+        <!-- Sidebar (Exactly 8 Items)                             -->
+        <!-- ===================================================== -->
+        <aside class="dashboard-sidebar">
+            <div>
+                <div class="d-flex align-items-center justify-content-between">
+                    <a href="{{ url_for('dashboard') }}" class="sidebar-brand flex-grow-1 mb-0 border-0 pb-2">
+                        <i class="bi bi-heart-pulse-fill"></i>
+                        <div>
+                            <div class="sidebar-brand-text">Charity Care</div>
+                            <small class="text-white-50" style="font-size: 0.72rem; letter-spacing: 0.5px;">ADMIN PANEL</small>
+                        </div>
+                    </a>
+                    <button class="btn btn-outline-light btn-sm d-lg-none ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarCollapseMenu" aria-expanded="false" aria-controls="sidebarCollapseMenu" aria-label="Toggle Navigation">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                </div>
+                <div class="border-bottom border-secondary opacity-25 mb-3 d-none d-lg-block"></div>
+
+                <div class="collapse d-lg-block" id="sidebarCollapseMenu">
+                <ul class="sidebar-menu">
+                    <!-- Item 1: Dashboard -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <!-- Item 2: Donor Management -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('donor_management') }}" class="sidebar-link">
+                            <i class="bi bi-people-fill"></i>
+                            <span>Donor Management</span>
+                        </a>
+                    </li>
+                    <!-- Item 3: Donation Management -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('donation_management') }}" class="sidebar-link">
+                            <i class="bi bi-cash-coin"></i>
+                            <span>Donation Management</span>
+                        </a>
+                    </li>
+                    <!-- Item 4: Campaign Management -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('campaign_management') }}" class="sidebar-link">
+                            <i class="bi bi-flag-fill"></i>
+                            <span>Campaign Management</span>
+                        </a>
+                    </li>
+                    <!-- Item 5: Beneficiary Management (Active) -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('beneficiary_management') }}" class="sidebar-link active">
+                            <i class="bi bi-person-heart"></i>
+                            <span>Beneficiary Management</span>
+                        </a>
+                    </li>
+                    <!-- Item 6: Reports -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('reports') }}" class="sidebar-link">
+                            <i class="bi bi-bar-chart-line-fill"></i>
+                            <span>Reports</span>
+                        </a>
+                    </li>
+                    <!-- Item 7: Settings -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('settings') }}" class="sidebar-link">
+                            <i class="bi bi-gear-fill"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                    <!-- Item 8: Logout -->
+                    <li class="sidebar-item mt-3">
+                        <a href="{{ url_for('logout') }}" class="sidebar-link sidebar-link-logout">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+                </div>
+            </div>
+
+            <div class="pt-3 border-top border-secondary text-white-50 small">
+                <div class="fw-semibold text-white small">Charity Care Foundation</div>
+                <div style="font-size: 0.75rem;">Admin Portal &copy; 2026</div>
+            </div>
+        </aside>
+
+        <!-- ===================================================== -->
+        <!-- Main Area                                             -->
+        <!-- ===================================================== -->
+        <main class="dashboard-main">
+
+            <!-- Top Navigation Bar -->
+            <header class="dashboard-topbar">
+                <form class="topbar-search-form" method="GET" action="{{ url_for('beneficiary_management') }}">
+                    <i class="bi bi-search topbar-search-icon"></i>
+                    <input type="text" class="topbar-search-input" name="q" value="{{ q or '' }}" placeholder="Search beneficiaries by name, contact, address, or category..." aria-label="Search">
+                </form>
+
+                <div class="topbar-right">
+                    <div class="topbar-date">
+                        <i class="bi bi-calendar3" style="color: var(--champagne-gold);"></i>
+                        <span>{{ current_date }}</span>
+                    </div>
+
+                    <div class="dropdown">
+                        <button type="button" class="notification-btn" data-bs-toggle="dropdown" aria-expanded="false" title="System Notifications">
+                            <i class="bi bi-bell-fill"></i>
+                            {% if notification_count > 0 %}<span class="notification-badge"></span>{% endif %}
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-0 mt-2" style="width: 320px; overflow: hidden;">
+                            <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center" style="background-color: var(--warm-ivory);">
+                                <span class="fw-bold small" style="color: var(--dark-charcoal);">Recent Activity</span>
+                                <span class="badge rounded-pill" style="background-color: var(--emerald-green);">{{ notification_count }} Alerts</span>
+                            </div>
+                            <div style="max-height: 280px; overflow-y: auto;">
+                                {% if admin_notifications %}
+                                    {% for n in admin_notifications %}
+                                    <a href="{{ n.url }}" class="dropdown-item py-2 px-3 border-bottom text-wrap">
+                                        <div class="d-flex align-items-start gap-2">
+                                            <i class="bi {{ n.icon }} mt-1"></i>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-semibold small text-dark">{{ n.title }}</div>
+                                                <div class="text-muted" style="font-size: 0.75rem;">{{ n.subtitle }} &bull; {{ n.date }}</div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="p-3 text-center text-muted small">No recent notifications.</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="{{ url_for('settings') }}" class="admin-profile-pill text-decoration-none" title="Admin Profile & Settings">
+                        <div class="admin-avatar">
+                            {{ session.get('admin_name', 'A')[0]|upper }}
+                        </div>
+                        <div class="d-none d-sm-block">
+                            <div class="fw-bold small text-dark">Welcome, Admin</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">{{ session.get('admin_email', 'admin@charity.com') }}</div>
+                        </div>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="dashboard-content">
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'danger' or category == 'error' else category }} alert-dismissible fade show small mb-4" role="alert">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                                <div>{{ message }}</div>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Title & Action Bar -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1" style="color: var(--dark-charcoal);">
+                            <i class="bi bi-person-heart me-2" style="color: var(--emerald-green);"></i>Beneficiary Management
+                        </h2>
+                        <p class="text-muted small mb-0">Record, organize, and monitor recipients receiving charitable aid and humanitarian assistance.</p>
+                    </div>
+                    <button type="button" class="btn btn-emerald" data-bs-toggle="modal" data-bs-target="#addBeneficiaryModal">
+                        <i class="bi bi-person-plus-fill"></i> Add Beneficiary
+                    </button>
+                </div>
+
+                <!-- Summary KPI Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="kpi-summary-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small fw-bold text-uppercase">Total Beneficiaries</div>
+                                    <h4 class="fw-bold mb-0 text-dark">{{ total_count }}</h4>
+                                </div>
+                                <div class="rounded-circle p-2" style="background-color: var(--sage-green); color: var(--emerald-green);">
+                                    <i class="bi bi-people fs-5"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="kpi-summary-card kpi-gold">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small fw-bold text-uppercase">Assistance Categories</div>
+                                    <h4 class="fw-bold mb-0" style="color: var(--emerald-green);">{{ categories_list|length }} Categories</h4>
+                                </div>
+                                <div class="rounded-circle p-2" style="background-color: #fcf4e4; color: #b89855;">
+                                    <i class="bi bi-tags-fill fs-5"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="kpi-summary-card kpi-charcoal">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small fw-bold text-uppercase">Active Filter</div>
+                                    <h5 class="fw-bold mb-0 text-dark text-truncate" style="max-width: 180px;">
+                                        {{ category_filter if category_filter else 'All Categories' }}
+                                    </h5>
+                                </div>
+                                <div class="rounded-circle p-2" style="background-color: #edece9; color: var(--dark-charcoal);">
+                                    <i class="bi bi-funnel fs-5"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search and Filter Bar -->
+                <div class="card filter-panel-card mb-4">
+                    <div class="card-body p-3">
+                        <form method="GET" action="{{ url_for('beneficiary_management') }}" class="row g-3 align-items-end">
+                            <div class="col-lg-6 col-md-12">
+                                <label class="form-label small text-muted mb-1">Search Beneficiaries</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                    <input type="text" class="form-control" name="q" value="{{ q or '' }}" placeholder="Name, contact number, address, or assistance required...">
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-md-8">
+                                <label class="form-label small text-muted mb-1">Filter by Category</label>
+                                <select class="form-select form-select-sm" name="category">
+                                    <option value="">All Categories</option>
+                                    {% for cat in categories_list %}
+                                    <option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>{{ cat }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-lg-2 col-md-4 d-flex gap-2">
+                                <button type="submit" class="btn btn-emerald btn-sm flex-grow-1" title="Apply Filter">
+                                    <i class="bi bi-funnel-fill me-1"></i> Filter
+                                </button>
+                                {% if q or category_filter %}
+                                <a href="{{ url_for('beneficiary_management') }}" class="btn btn-soft-secondary btn-sm" title="Clear Filters">
+                                    <i class="bi bi-x-lg"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- ===================================================== -->
+                <!-- Beneficiary Data Table                                -->
+                <!-- ===================================================== -->
+                <div class="card data-table-card mb-5">
+                    <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0" style="color: var(--dark-charcoal);">
+                            <i class="bi bi-table me-2" style="color: var(--emerald-green);"></i>Beneficiaries Directory
+                        </h5>
+                        <span class="badge rounded-pill px-3 py-2" style="background-color: var(--sage-green); color: var(--emerald-green); font-size: 0.82rem;">{{ beneficiaries|length }} records</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" id="beneficiariesTable">
+                            <thead class="table-theme-head">
+                                <tr>
+                                    <th class="ps-4" style="width: 110px;">Beneficiary ID</th>
+                                    <th>Full Name</th>
+                                    <th>Contact Number</th>
+                                    <th>Address</th>
+                                    <th>Category</th>
+                                    <th>Assistance Required</th>
+                                    <th>Registration Date</th>
+                                    <th class="text-center pe-4" style="width: 140px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if beneficiaries %}
+                                    {% for b in beneficiaries %}
+                                    <tr>
+                                        <!-- Beneficiary ID -->
+                                        <td class="ps-4 fw-semibold text-muted">
+                                            #{{ b.beneficiary_id }}
+                                        </td>
+
+                                        <!-- Full Name -->
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="rounded-circle d-flex align-items-center justify-content-center me-2 text-white fw-bold shadow-sm" style="width: 34px; height: 34px; background: linear-gradient(135deg, var(--emerald-green), #0f4835); font-size: 0.85rem;">
+                                                    {{ b.full_name[0]|upper }}
+                                                </div>
+                                                <div class="fw-bold text-dark">{{ b.full_name }}</div>
+                                            </div>
+                                        </td>
+
+                                        <!-- Contact Number -->
+                                        <td>
+                                            <span class="text-nowrap"><i class="bi bi-telephone me-1 text-muted"></i>{{ b.contact_number }}</span>
+                                        </td>
+
+                                        <!-- Address -->
+                                        <td>
+                                            <span class="d-inline-block text-truncate" style="max-width: 180px;" title="{{ b.address }}">
+                                                <i class="bi bi-geo-alt me-1 text-muted"></i>{{ b.address }}
+                                            </span>
+                                        </td>
+
+                                        <!-- Category -->
+                                        <td>
+                                            {% if b.category == 'Healthcare' %}
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
+                                                <i class="bi bi-hospital me-1"></i>Healthcare
+                                            </span>
+                                            {% elif b.category == 'Education' %}
+                                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-2 py-1">
+                                                <i class="bi bi-mortarboard me-1"></i>Education
+                                            </span>
+                                            {% elif b.category == 'Food Assistance' %}
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                                <i class="bi bi-basket me-1"></i>Food Assistance
+                                            </span>
+                                            {% elif b.category == 'Clean Water' %}
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                                                <i class="bi bi-droplet me-1"></i>Clean Water
+                                            </span>
+                                            {% elif b.category == 'Winter Relief' %}
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">
+                                                <i class="bi bi-snow me-1"></i>Winter Relief
+                                            </span>
+                                            {% else %}
+                                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1">
+                                                {{ b.category }}
+                                            </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <!-- Assistance Required -->
+                                        <td>
+                                            <span class="d-inline-block text-truncate" style="max-width: 200px;" title="{{ b.assistance_required }}">
+                                                {{ b.assistance_required }}
+                                            </span>
+                                        </td>
+
+                                        <!-- Registration Date -->
+                                        <td>
+                                            <span class="text-muted small">{{ b.reg_date_str }}</span>
+                                        </td>
+
+                                        <!-- Actions -->
+                                        <td class="text-center pe-4">
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <button type="button" class="btn btn-action-view" onclick="viewBeneficiary({{ b.beneficiary_id }})" title="View Details">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-action-edit" onclick="openEditBeneficiary({{ b.beneficiary_id }})" title="Edit Beneficiary">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-action-delete" data-id="{{ b.beneficiary_id }}" data-name="{{ b.full_name }}" onclick="confirmDeleteBeneficiary(this)" title="Delete Beneficiary">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="8" class="text-center py-5 text-muted">
+                                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                            No beneficiary records found matching the criteria.
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- Modal 1: Add Beneficiary                              -->
+    <!-- ===================================================== -->
+    <div class="modal fade" id="addBeneficiaryModal" tabindex="-1" aria-labelledby="addBeneficiaryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <form action="{{ url_for('add_beneficiary') }}" method="POST">
+                    <div class="modal-header border-bottom px-4 py-3" style="background-color: var(--warm-ivory);">
+                        <h5 class="modal-title fw-bold" id="addBeneficiaryModalLabel" style="color: var(--emerald-green);">
+                            <i class="bi bi-person-plus-fill me-2"></i>Add New Beneficiary
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label for="add_full_name" class="form-label small fw-semibold">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="add_full_name" name="full_name" required placeholder="e.g. Fatima Bibi">
+                        </div>
+                        <div class="mb-3">
+                            <label for="add_contact_number" class="form-label small fw-semibold">Contact Number <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="add_contact_number" name="contact_number" required placeholder="e.g. +92 300 1234567">
+                        </div>
+                        <div class="mb-3">
+                            <label for="add_category" class="form-label small fw-semibold">Category <span class="text-danger">*</span></label>
+                            <select class="form-select" id="add_category" name="category" required>
+                                <option value="" disabled selected>Select category...</option>
+                                <option value="Healthcare">Healthcare</option>
+                                <option value="Food Assistance">Food Assistance</option>
+                                <option value="Clean Water">Clean Water</option>
+                                <option value="Education">Education</option>
+                                <option value="Winter Relief">Winter Relief</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="add_assistance_required" class="form-label small fw-semibold">Assistance Required <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="add_assistance_required" name="assistance_required" rows="2" required placeholder="Describe specific aid, medicine, or rations needed..."></textarea>
+                        </div>
+                        <div class="mb-2">
+                            <label for="add_address" class="form-label small fw-semibold">Address <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="add_address" name="address" rows="2" required placeholder="Residential address / Tehsil / District"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top px-4 py-3 bg-light">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-emerald btn-sm px-3">
+                            <i class="bi bi-check-lg me-1"></i> Register Beneficiary
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- Modal 2: Edit Beneficiary                             -->
+    <!-- ===================================================== -->
+    <div class="modal fade" id="editBeneficiaryModal" tabindex="-1" aria-labelledby="editBeneficiaryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <form id="editBeneficiaryForm" method="POST">
+                    <div class="modal-header border-bottom px-4 py-3" style="background-color: var(--warm-ivory);">
+                        <h5 class="modal-title fw-bold" id="editBeneficiaryModalLabel" style="color: var(--emerald-green);">
+                            <i class="bi bi-pencil-square me-2"></i>Edit Beneficiary Details
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label for="edit_full_name" class="form-label small fw-semibold">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="edit_full_name" name="full_name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit_contact_number" class="form-label small fw-semibold">Contact Number <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="edit_contact_number" name="contact_number" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit_category" class="form-label small fw-semibold">Category <span class="text-danger">*</span></label>
+                            <select class="form-select" id="edit_category" name="category" required>
+                                <option value="Healthcare">Healthcare</option>
+                                <option value="Food Assistance">Food Assistance</option>
+                                <option value="Clean Water">Clean Water</option>
+                                <option value="Education">Education</option>
+                                <option value="Winter Relief">Winter Relief</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit_assistance_required" class="form-label small fw-semibold">Assistance Required <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="edit_assistance_required" name="assistance_required" rows="2" required></textarea>
+                        </div>
+                        <div class="mb-2">
+                            <label for="edit_address" class="form-label small fw-semibold">Address <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="edit_address" name="address" rows="2" required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top px-4 py-3 bg-light">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-emerald btn-sm px-3">
+                            <i class="bi bi-save me-1"></i> Update Beneficiary
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- Modal 3: View Beneficiary Details                     -->
+    <!-- ===================================================== -->
+    <div class="modal fade" id="viewBeneficiaryModal" tabindex="-1" aria-labelledby="viewBeneficiaryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-bottom px-4 py-3" style="background-color: var(--warm-ivory);">
+                    <h5 class="modal-title fw-bold" id="viewBeneficiaryModalLabel" style="color: var(--dark-charcoal);">
+                        <i class="bi bi-info-circle-fill me-2" style="color: var(--emerald-green);"></i>Beneficiary Details
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="text-center mb-4">
+                        <div class="d-inline-flex p-3 rounded-circle mb-2" style="background-color: var(--sage-green); color: var(--emerald-green);">
+                            <i class="bi bi-person-heart fs-2"></i>
+                        </div>
+                        <h5 class="fw-bold mb-1" id="view_full_name" style="color: var(--dark-charcoal);">Beneficiary Name</h5>
+                        <span class="badge bg-secondary-subtle text-secondary border" id="view_category">Category</span>
+                    </div>
+
+                    <div class="list-group list-group-flush small">
+                        <div class="list-group-item d-flex justify-content-between px-0 py-2">
+                            <span class="text-muted">Beneficiary ID</span>
+                            <span class="fw-semibold" id="view_beneficiary_id">—</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between px-0 py-2">
+                            <span class="text-muted">Contact Number</span>
+                            <span class="fw-semibold" id="view_contact_number">—</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between px-0 py-2">
+                            <span class="text-muted">Registration Date</span>
+                            <span class="fw-semibold" id="view_reg_date">—</span>
+                        </div>
+                        <div class="list-group-item px-0 py-2">
+                            <span class="text-muted d-block mb-1">Assistance Required</span>
+                            <p class="mb-0 text-dark bg-light p-2 rounded" id="view_assistance_required" style="font-size: 0.85rem;">—</p>
+                        </div>
+                        <div class="list-group-item px-0 py-2">
+                            <span class="text-muted d-block mb-1">Address</span>
+                            <p class="mb-0 text-dark bg-light p-2 rounded" id="view_address" style="font-size: 0.85rem;">—</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top px-4 py-3 bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- Modal 4: Delete Beneficiary                           -->
+    <!-- ===================================================== -->
+    <div class="modal fade" id="deleteBeneficiaryModal" tabindex="-1" aria-labelledby="deleteBeneficiaryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <form id="deleteBeneficiaryForm" method="POST">
+                    <div class="modal-header border-bottom px-4 py-3 bg-danger text-white">
+                        <h5 class="modal-title fw-bold" id="deleteBeneficiaryModalLabel">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>Delete Beneficiary
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <p class="mb-0">Are you sure you want to permanently delete beneficiary record <strong id="delete_beneficiary_name_display"></strong>?</p>
+                        <p class="text-muted small mt-2 mb-0">This operation cannot be undone.</p>
+                    </div>
+                    <div class="modal-footer border-top px-4 py-3 bg-light">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger btn-sm px-3">
+                            <i class="bi bi-trash me-1"></i> Delete Record
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <!-- Beneficiary Page Interactive Scripts -->
+    <script>
+        function viewBeneficiary(id) {
+            fetch('/api/beneficiaries/' + id)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const b = data.beneficiary;
+                        document.getElementById('view_beneficiary_id').innerText = '#' + b.beneficiary_id;
+                        document.getElementById('view_full_name').innerText = b.full_name;
+                        document.getElementById('view_contact_number').innerText = b.contact_number;
+                        document.getElementById('view_category').innerText = b.category;
+                        document.getElementById('view_assistance_required').innerText = b.assistance_required;
+                        document.getElementById('view_address').innerText = b.address;
+                        document.getElementById('view_reg_date').innerText = b.reg_date_str;
+                        
+                        const modal = new bootstrap.Modal(document.getElementById('viewBeneficiaryModal'));
+                        modal.show();
+                    } else {
+                        alert(data.message || 'Failed to fetch beneficiary details.');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Error connecting to server.');
+                });
+        }
+
+        function openEditBeneficiary(id) {
+            fetch('/api/beneficiaries/' + id)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const b = data.beneficiary;
+                        document.getElementById('editBeneficiaryForm').action = '/beneficiaries/edit/' + b.beneficiary_id;
+                        document.getElementById('edit_full_name').value = b.full_name;
+                        document.getElementById('edit_contact_number').value = b.contact_number;
+                        document.getElementById('edit_category').value = b.category;
+                        document.getElementById('edit_assistance_required').value = b.assistance_required;
+                        document.getElementById('edit_address').value = b.address;
+                        
+                        const modal = new bootstrap.Modal(document.getElementById('editBeneficiaryModal'));
+                        modal.show();
+                    } else {
+                        alert(data.message || 'Failed to fetch beneficiary details.');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Error connecting to server.');
+                });
+        }
+
+        function confirmDeleteBeneficiary(btn) {
+            const id = btn.dataset.id;
+            const name = btn.dataset.name;
+            document.getElementById('deleteBeneficiaryForm').action = '/beneficiaries/delete/' + id;
+            document.getElementById('delete_beneficiary_name_display').innerText = '"' + name + '" (ID #' + id + ')';
+            const modal = new bootstrap.Modal(document.getElementById('deleteBeneficiaryModal'));
+            modal.show();
+        }
+    </script>
+</body>
+</html>

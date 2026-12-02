@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal | Charity Care</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom Theme Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="container-fluid p-0">
+        <div class="row g-0 auth-wrapper">
+            
+            <!-- Left Side: Photograph, Soft Green Overlay & Inspirational Message -->
+            <div class="col-lg-6 auth-split-left">
+                <div>
+                    <a href="{{ url_for('index') }}" class="text-decoration-none d-inline-flex align-items-center gap-2 text-white mb-4">
+                        <i class="bi bi-arrow-left-circle-fill text-warning fs-4"></i>
+                        <span class="fw-bold">Return to Public Site</span>
+                    </a>
+                    <br>
+                    <span class="auth-overlay-badge">
+                        <i class="bi bi-shield-lock-fill"></i> Admin Portal
+                    </span>
+                    <h2 class="display-6 fw-bold text-white mb-3">
+                        Charity Care Administration Portal
+                    </h2>
+                    <p class="lead text-white-50" style="max-width: 480px;">
+                        Secure access to community donation records, campaign budgets, and verified beneficiary distributions.
+                    </p>
+                </div>
+
+                <!-- Inspirational Card -->
+                <div class="auth-quote-card my-4">
+                    <div class="auth-quote-title">
+                        <i class="bi bi-quote me-2"></i>"Restoring Hope, Upholding Dignity"
+                    </div>
+                    <p class="mb-0 text-white-50">
+                        "Real transparency transforms goodwill into lasting community impact. Every recorded contribution brings relief, medical care, and education to those in greatest need."
+                    </p>
+                    <ul class="auth-feature-list">
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span>100% Transparent Record Keeping &amp; Accountability</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span>Direct Beneficiary Validation &amp; Tracking</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span>Dedicated Governance by Charity Care Foundation</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="text-white-50 small">
+                    &copy; 2026 Charity Donation Management System. All rights reserved.
+                </div>
+            </div>
+
+            <!-- Right Side: Forms (Login & Sign-Up) -->
+            <div class="col-lg-6 auth-split-right">
+                <div class="auth-card">
+
+                    <!-- Mobile Charity Brand Banner (< 992px) -->
+                    <div class="d-lg-none auth-mobile-banner">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge rounded-pill" style="background: rgba(214, 184, 121, 0.25); border: 1px solid var(--champagne-gold); color: var(--champagne-gold);">
+                                <i class="bi bi-shield-lock-fill me-1"></i> Admin Portal
+                            </span>
+                            <a href="{{ url_for('index') }}" class="text-decoration-none small text-white fw-semibold">
+                                <i class="bi bi-arrow-left me-1"></i> Public Site
+                            </a>
+                        </div>
+                        <div class="fw-bold fs-6 text-white">Charity Care Administration</div>
+                        <div class="small text-white-50">Making a Difference, One Donation at a Time</div>
+                    </div>
+
+                    <!-- Header -->
+                    <div class="text-center mb-4">
+                        <div class="d-inline-flex align-items-center justify-content-center mb-2" style="width: 50px; height: 50px; background-color: var(--sage-green); color: var(--emerald-green); border-radius: 12px; font-size: 1.5rem;">
+                            <i class="bi bi-shield-shaded"></i>
+                        </div>
+                        <h3 class="fw-bold mb-1" style="color: var(--dark-charcoal);">Administrator Access</h3>
+                        <p class="text-muted small">Sign in to manage charity operations or register an authorized admin account.</p>
+                    </div>
+
+                    <!-- Toggle Tabs -->
+                    <div class="auth-tabs" role="tablist">
+                        <button type="button" class="auth-tab-btn {% if active_tab != 'signup' %}active{% endif %}" id="tab-login-btn" onclick="switchAuthTab('login')">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                        </button>
+                        <button type="button" class="auth-tab-btn {% if active_tab == 'signup' %}active{% endif %}" id="tab-signup-btn" onclick="switchAuthTab('signup')">
+                            <i class="bi bi-person-plus-fill me-1"></i> Register Admin
+                        </button>
+                    </div>
+
+                    <!-- Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'danger' or category == 'error' else category }} alert-dismissible fade show small" role="alert">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-exclamation-circle-fill me-2 fs-5"></i>
+                                    <div>{{ message }}</div>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <!-- 1. LOGIN FORM -->
+                    <div id="login-panel" class="{% if active_tab == 'signup' %}d-none{% endif %}">
+                        <!-- Demo Credentials Box -->
+                        <div class="demo-credentials-badge">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="fw-bold" style="color: var(--emerald-green);">
+                                    <i class="bi bi-key-fill me-1"></i> Demo Administrator
+                                </span>
+                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 0.75rem; color: var(--emerald-green);" onclick="fillDemoCredentials()">
+                                    Fill Demo Credentials
+                                </button>
+                            </div>
+                            <div class="small text-muted">
+                                Email: <code>admin@charity.com</code> | Password: <code>Admin@123</code>
+                            </div>
+                        </div>
+
+                        <form action="{{ url_for('login') }}" method="POST" id="loginForm" novalidate>
+                            <input type="hidden" name="action" value="login">
+                            <input type="hidden" name="next" value="{{ next_url or '' }}">
+
+                            <!-- Email Field -->
+                            <div class="mb-3">
+                                <label for="login_email" class="form-label">Email Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0" style="border-color: var(--sage-green);">
+                                        <i class="bi bi-envelope text-muted"></i>
+                                    </span>
+                                    <input type="email" class="form-control form-control-custom border-start-0" id="login_email" name="email" placeholder="admin@charity.com" required value="{{ prefill_email or '' }}">
+                                </div>
+                            </div>
+
+                            <!-- Password Field with Show/Hide -->
+                            <div class="mb-3">
+                                <label for="login_password" class="form-label">Password</label>
+                                <div class="password-input-group">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white border-end-0" style="border-color: var(--sage-green);">
+                                            <i class="bi bi-lock text-muted"></i>
+                                        </span>
+                                        <input type="password" class="form-control form-control-custom border-start-0 pe-5" id="login_password" name="password" placeholder="Enter your password" required>
+                                    </div>
+                                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('login_password', this)" title="Show/Hide Password">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Additional Elements: Remember Me & Forgot Password -->
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="remember_me" name="remember_me" value="1">
+                                    <label class="form-check-label small text-muted" for="remember_me">
+                                        Remember Me
+                                    </label>
+                                </div>
+                                <a href="#" class="small text-decoration-none fw-semibold" style="color: var(--emerald-green);" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">
+                                    Forgot Password?
+                                </a>
+                            </div>
+
+                            <!-- Login Button -->
+                            <button type="submit" class="btn btn-emerald w-100 py-2 fs-6">
+                                <i class="bi bi-box-arrow-in-right"></i> Sign In to Portal
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- 2. SIGN-UP FORM -->
+                    <div id="signup-panel" class="{% if active_tab != 'signup' %}d-none{% endif %}">
+                        <form action="{{ url_for('signup') }}" method="POST" id="signupForm" novalidate>
+                            <input type="hidden" name="action" value="signup">
+
+                            <!-- Full Name -->
+                            <div class="mb-3">
+                                <label for="signup_full_name" class="form-label">Full Name</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0" style="border-color: var(--sage-green);">
+                                        <i class="bi bi-person text-muted"></i>
+                                    </span>
+                                    <input type="text" class="form-control form-control-custom border-start-0" id="signup_full_name" name="full_name" placeholder="e.g., Dr. Ahmad Khan" required value="{{ prefill_name or '' }}">
+                                </div>
+                            </div>
+
+                            <!-- Email Address -->
+                            <div class="mb-3">
+                                <label for="signup_email" class="form-label">Email Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0" style="border-color: var(--sage-green);">
+                                        <i class="bi bi-envelope text-muted"></i>
+                                    </span>
+                                    <input type="email" class="form-control form-control-custom border-start-0" id="signup_email" name="email" placeholder="name@charity.com" required value="{{ prefill_signup_email or '' }}">
+                                </div>
+                            </div>
+
+                            <!-- Password with Show/Hide -->
+                            <div class="mb-3">
+                                <label for="signup_password" class="form-label">Password</label>
+                                <div class="password-input-group">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white border-end-0" style="border-color: var(--sage-green);">
+                                            <i class="bi bi-lock text-muted"></i>
+                                        </span>
+                                        <input type="password" class="form-control form-control-custom border-start-0 pe-5" id="signup_password" name="password" placeholder="Minimum 6 characters" required>
+                                    </div>
+                                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('signup_password', this)" title="Show/Hide Password">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Confirm Password with Show/Hide -->
+                            <div class="mb-4">
+                                <label for="signup_confirm_password" class="form-label">Confirm Password</label>
+                                <div class="password-input-group">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white border-end-0" style="border-color: var(--sage-green);">
+                                            <i class="bi bi-check2-circle text-muted"></i>
+                                        </span>
+                                        <input type="password" class="form-control form-control-custom border-start-0 pe-5" id="signup_confirm_password" name="confirm_password" placeholder="Repeat your password" required>
+                                    </div>
+                                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('signup_confirm_password', this)" title="Show/Hide Password">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <div id="passwordMatchFeedback" class="small mt-1 text-danger d-none">
+                                    Passwords do not match.
+                                </div>
+                            </div>
+
+                            <!-- Create Account Button -->
+                            <button type="submit" class="btn btn-gold w-100 py-2 fs-6">
+                                <i class="bi bi-person-check-fill"></i> Create Account
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Footer Note -->
+                    <div class="mt-4 pt-3 border-top text-center text-muted small">
+                        Protected by Charity Care Security Standards.
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="forgotPasswordModalLabel" style="color: var(--emerald-green);">
+                        <i class="bi bi-info-circle me-1"></i> Password Recovery
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <p class="text-muted mb-3">
+                        For account security and privacy protection, administrator password resets are handled directly by the Charity Care Support Team.
+                    </p>
+                    <div class="p-3 rounded-3" style="background-color: var(--sage-light); border-left: 4px solid var(--emerald-green);">
+                        <div class="small fw-bold text-dark">Administrator Support Contact:</div>
+                        <div class="small text-muted">Email: <code>admin@charity.com</code></div>
+                        <div class="small text-muted">Support Desk: Charity Care Center, Gulberg III, Lahore</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-emerald btn-sm" data-bs-dismiss="modal">Acknowledge</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Auth Interactive Scripts -->
+    <script>
+        function switchAuthTab(tab) {
+            const loginBtn = document.getElementById('tab-login-btn');
+            const signupBtn = document.getElementById('tab-signup-btn');
+            const loginPanel = document.getElementById('login-panel');
+            const signupPanel = document.getElementById('signup-panel');
+
+            if (tab === 'signup') {
+                loginBtn.classList.remove('active');
+                signupBtn.classList.add('active');
+                loginPanel.classList.add('d-none');
+                signupPanel.classList.remove('d-none');
+            } else {
+                signupBtn.classList.remove('active');
+                loginBtn.classList.add('active');
+                signupPanel.classList.add('d-none');
+                loginPanel.classList.remove('d-none');
+            }
+        }
+
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+            }
+        }
+
+        function fillDemoCredentials() {
+            document.getElementById('login_email').value = 'admin@charity.com';
+            document.getElementById('login_password').value = 'Admin@123';
+        }
+
+        // Real-time signup password match check
+        const pwdInput = document.getElementById('signup_password');
+        const confirmPwdInput = document.getElementById('signup_confirm_password');
+        const matchFeedback = document.getElementById('passwordMatchFeedback');
+
+        function checkPasswordMatch() {
+            if (confirmPwdInput.value && pwdInput.value !== confirmPwdInput.value) {
+                matchFeedback.classList.remove('d-none');
+            } else {
+                matchFeedback.classList.add('d-none');
+            }
+        }
+
+        pwdInput.addEventListener('input', checkPasswordMatch);
+        confirmPwdInput.addEventListener('input', checkPasswordMatch);
+    </script>
+</body>
+</html>

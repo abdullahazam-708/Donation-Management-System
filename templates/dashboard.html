@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Charity Donation Management System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom Theme Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+    <div class="dashboard-layout">
+        
+        <!-- ===================================================== -->
+        <!-- 1. Sidebar (Exactly 8 Items)                          -->
+        <!-- ===================================================== -->
+        <aside class="dashboard-sidebar">
+            <div>
+                <!-- Brand & Mobile Toggle -->
+                <div class="d-flex align-items-center justify-content-between">
+                    <a href="{{ url_for('dashboard') }}" class="sidebar-brand flex-grow-1 mb-0 border-0 pb-2">
+                        <i class="bi bi-heart-pulse-fill"></i>
+                        <div>
+                            <div class="sidebar-brand-text">Charity Care</div>
+                            <small class="text-white-50" style="font-size: 0.72rem; letter-spacing: 0.5px;">ADMIN PANEL</small>
+                        </div>
+                    </a>
+                    <button class="btn btn-outline-light btn-sm d-lg-none ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarCollapseMenu" aria-expanded="false" aria-controls="sidebarCollapseMenu" aria-label="Toggle Navigation">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                </div>
+                <div class="border-bottom border-secondary opacity-25 mb-3 d-none d-lg-block"></div>
+
+                <!-- Navigation Menu (Exactly 8 items) -->
+                <div class="collapse d-lg-block" id="sidebarCollapseMenu">
+                <ul class="sidebar-menu">
+                    <!-- Item 1: Dashboard -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('dashboard') }}" class="sidebar-link active">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+
+                    <!-- Item 2: Donor Management -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('donor_management') }}" class="sidebar-link">
+                            <i class="bi bi-people-fill"></i>
+                            <span>Donor Management</span>
+                        </a>
+                    </li>
+
+                    <!-- Item 3: Donation Management -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('donation_management') }}" class="sidebar-link">
+                            <i class="bi bi-cash-coin"></i>
+                            <span>Donation Management</span>
+                        </a>
+                    </li>
+
+                    <!-- Item 4: Campaign Management -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('campaign_management') }}" class="sidebar-link">
+                            <i class="bi bi-flag-fill"></i>
+                            <span>Campaign Management</span>
+                        </a>
+                    </li>
+
+                    <!-- Item 5: Beneficiary Management -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('beneficiary_management') }}" class="sidebar-link">
+                            <i class="bi bi-person-heart"></i>
+                            <span>Beneficiary Management</span>
+                        </a>
+                    </li>
+
+                    <!-- Item 6: Reports -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('reports') }}" class="sidebar-link">
+                            <i class="bi bi-bar-chart-line-fill"></i>
+                            <span>Reports</span>
+                        </a>
+                    </li>
+
+                    <!-- Item 7: Settings -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('settings') }}" class="sidebar-link">
+                            <i class="bi bi-gear-fill"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+
+                    <!-- Item 8: Logout -->
+                    <li class="sidebar-item mt-3">
+                        <a href="{{ url_for('logout') }}" class="sidebar-link sidebar-link-logout">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+                </div>
+            </div>
+
+            <!-- Sidebar Bottom Info -->
+            <div class="pt-3 border-top border-secondary text-white-50 small">
+                <div class="fw-semibold text-white small">Charity Care Foundation</div>
+                <div style="font-size: 0.75rem;">Admin Portal &copy; 2026</div>
+            </div>
+        </aside>
+
+        <!-- ===================================================== -->
+        <!-- Main Content Area                                     -->
+        <!-- ===================================================== -->
+        <main class="dashboard-main">
+
+            <!-- ================================================= -->
+            <!-- Top Navigation Bar                                -->
+            <!-- ================================================= -->
+            <header class="dashboard-topbar">
+                
+                <!-- Search bar (Live Global Search across Donors, Donations, Campaigns, Beneficiaries) -->
+                <form class="topbar-search-form" method="GET" action="{{ url_for('donation_management') }}" id="globalSearchForm">
+                    <i class="bi bi-search topbar-search-icon"></i>
+                    <input type="text" class="topbar-search-input" id="globalSearchInput" name="q" placeholder="Search donors, campaigns, records..." aria-label="Search" autocomplete="off">
+                    <div id="globalSearchDropdown" class="dropdown-menu w-100 shadow-lg border-0 rounded-4 mt-2 p-2" style="max-height: 320px; overflow-y: auto; z-index: 1050;"></div>
+                </form>
+
+                <!-- Topbar Right Elements -->
+                <div class="topbar-right">
+                    
+                    <!-- Current Date -->
+                    <div class="topbar-date">
+                        <i class="bi bi-calendar3" style="color: var(--champagne-gold);"></i>
+                        <span>{{ current_date }}</span>
+                    </div>
+
+                    <!-- Notification icon with live MySQL dropdown -->
+                    <div class="dropdown">
+                        <button type="button" class="notification-btn" data-bs-toggle="dropdown" aria-expanded="false" title="System Notifications">
+                            <i class="bi bi-bell-fill"></i>
+                            {% if notification_count > 0 %}
+                            <span class="notification-badge"></span>
+                            {% endif %}
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-0 mt-2" style="width: 320px; overflow: hidden;">
+                            <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center" style="background-color: var(--warm-ivory);">
+                                <span class="fw-bold small" style="color: var(--dark-charcoal);">Recent Activity</span>
+                                <span class="badge rounded-pill" style="background-color: var(--emerald-green);">{{ notification_count }} Alerts</span>
+                            </div>
+                            <div style="max-height: 280px; overflow-y: auto;">
+                                {% if admin_notifications %}
+                                    {% for n in admin_notifications %}
+                                    <a href="{{ n.url }}" class="dropdown-item py-2 px-3 border-bottom text-wrap">
+                                        <div class="d-flex align-items-start gap-2">
+                                            <i class="bi {{ n.icon }} mt-1"></i>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-semibold small text-dark">{{ n.title }}</div>
+                                                <div class="text-muted" style="font-size: 0.75rem;">{{ n.subtitle }} &bull; {{ n.date }}</div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="p-3 text-center text-muted small">No recent notifications.</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Welcome, Admin & Profile Picture -->
+                    <a href="{{ url_for('settings') }}" class="admin-profile-pill text-decoration-none" title="Admin Profile & Settings">
+                        <div class="admin-avatar" title="{{ session.get('admin_name', 'Administrator') }}">
+                            {{ session.get('admin_name', 'A')[0]|upper }}
+                        </div>
+                        <div class="d-none d-sm-block">
+                            <div class="fw-bold small text-dark">Welcome, Admin</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">{{ session.get('admin_email', 'admin@charity.com') }}</div>
+                        </div>
+                    </a>
+
+                </div>
+            </header>
+
+            <!-- ================================================= -->
+            <!-- Dashboard Content Area                            -->
+            <!-- ================================================= -->
+            <div class="dashboard-content">
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'danger' or category == 'error' else category }} alert-dismissible fade show small mb-4" role="alert">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                                <div>{{ message }}</div>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Welcome Section -->
+                <div class="welcome-banner mb-4">
+                    <div class="row align-items-center g-3">
+                        <div class="col-lg-7">
+                            <span class="badge rounded-pill mb-2 px-3 py-1" style="background-color: rgba(214, 184, 121, 0.2); border: 1px solid var(--champagne-gold); color: var(--champagne-gold); font-size: 0.75rem;">
+                                <i class="bi bi-heart-pulse-fill me-1"></i> Charity Care Foundation &bull; Live Impact Overview
+                            </span>
+                            <h2 class="fw-bold mb-1">Welcome back, {{ session.get('admin_name', 'Administrator') }}</h2>
+                            <p class="mb-0 small">Monitor charitable contributions, campaign progress, and beneficiary support in real time.</p>
+                        </div>
+                        <div class="col-lg-5 d-flex flex-wrap justify-content-lg-end gap-2">
+                            <a href="{{ url_for('donation_management') }}" class="btn btn-gold btn-sm">
+                                <i class="bi bi-cash-coin"></i> Manage Donations
+                            </a>
+                            <a href="{{ url_for('campaign_management') }}" class="btn btn-outline-custom btn-sm">
+                                <i class="bi bi-flag-fill"></i> Campaigns
+                            </a>
+                            <a href="{{ url_for('reports') }}" class="btn btn-outline-custom btn-sm">
+                                <i class="bi bi-bar-chart-line-fill"></i> Reports
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================= -->
+                <!-- 2. Statistics Cards (Exactly Four Cards)      -->
+                <!-- ============================================= -->
+                <div class="row g-4 mb-4">
+                    
+                    <!-- Card 1: Total Donors -->
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-widget-card">
+                            <div class="stat-widget-header">
+                                <span class="stat-widget-title">Total Donors</span>
+                                <div class="stat-widget-icon stat-icon-emerald">
+                                    <i class="bi bi-people-fill"></i>
+                                </div>
+                            </div>
+                            <div class="stat-widget-value">{{ stats.total_donors }}</div>
+                            <div class="stat-widget-desc">Registered verified contributors</div>
+                            <div>
+                                <span class="stat-widget-indicator indicator-positive">
+                                    <i class="bi bi-arrow-up-right"></i> +12.5% this month
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Total Donations -->
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-widget-card">
+                            <div class="stat-widget-header">
+                                <span class="stat-widget-title">Total Donations</span>
+                                <div class="stat-widget-icon stat-icon-gold">
+                                    <i class="bi bi-cash-stack"></i>
+                                </div>
+                            </div>
+                            <div class="stat-widget-value">PKR {{ "{:,.0f}".format(stats.total_donations_amount) }}</div>
+                            <div class="stat-widget-desc">{{ stats.total_donations_count }} successful contribution records</div>
+                            <div>
+                                <span class="stat-widget-indicator indicator-positive">
+                                    <i class="bi bi-arrow-up-right"></i> +18.4% vs last month
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Active Campaigns -->
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-widget-card">
+                            <div class="stat-widget-header">
+                                <span class="stat-widget-title">Active Campaigns</span>
+                                <div class="stat-widget-icon stat-icon-teal">
+                                    <i class="bi bi-flag-fill"></i>
+                                </div>
+                            </div>
+                            <div class="stat-widget-value">{{ stats.active_campaigns }}</div>
+                            <div class="stat-widget-desc">Ongoing community relief drives</div>
+                            <div>
+                                <span class="stat-widget-indicator indicator-positive">
+                                    <i class="bi bi-arrow-up-right"></i> +25.0% active rate
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Total Beneficiaries -->
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-widget-card">
+                            <div class="stat-widget-header">
+                                <span class="stat-widget-title">Total Beneficiaries</span>
+                                <div class="stat-widget-icon stat-icon-charcoal">
+                                    <i class="bi bi-heart-pulse-fill"></i>
+                                </div>
+                            </div>
+                            <div class="stat-widget-value">{{ stats.total_beneficiaries }}</div>
+                            <div class="stat-widget-desc">Verified families & individuals aided</div>
+                            <div>
+                                <span class="stat-widget-indicator indicator-positive">
+                                    <i class="bi bi-arrow-up-right"></i> +14.2% verified impact
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ============================================= -->
+                <!-- 3. Dashboard Charts (Exactly Four Charts)     -->
+                <!-- ============================================= -->
+                <div class="row g-4">
+                    
+                    <!-- Chart 1: Donation Distribution (Doughnut Chart) -->
+                    <div class="col-lg-6">
+                        <div class="chart-widget-card">
+                            <div class="chart-widget-header">
+                                <h3 class="chart-widget-title">
+                                    <i class="bi bi-pie-chart-fill"></i> Donation Distribution
+                                </h3>
+                                <span class="badge" style="background-color: var(--sage-green); color: var(--emerald-green); font-weight: 700;">By Campaign</span>
+                            </div>
+                            <p class="text-muted small mb-3">Breakdown of cumulative funds collected across each registered campaign drive.</p>
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="chartDonationDistribution"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart 2: Monthly Donation Overview (Smooth Line Chart) -->
+                    <div class="col-lg-6">
+                        <div class="chart-widget-card">
+                            <div class="chart-widget-header">
+                                <h3 class="chart-widget-title">
+                                    <i class="bi bi-graph-up-arrow"></i> Monthly Donation Overview
+                                </h3>
+                                <span class="badge" style="background-color: var(--sage-green); color: var(--emerald-green); font-weight: 700;">Monthly Trend</span>
+                            </div>
+                            <p class="text-muted small mb-3">Chronological timeline of charitable contributions received month by month.</p>
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="chartMonthlyOverview"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart 3: Campaign Performance (Bar Chart Target vs Collected) -->
+                    <div class="col-lg-6">
+                        <div class="chart-widget-card">
+                            <div class="chart-widget-header">
+                                <h3 class="chart-widget-title">
+                                    <i class="bi bi-bar-chart-fill"></i> Campaign Performance
+                                </h3>
+                                <span class="badge" style="background-color: var(--sage-green); color: var(--emerald-green); font-weight: 700;">Target vs Collected</span>
+                            </div>
+                            <p class="text-muted small mb-3">Comparative analysis comparing financial targets against actual funds raised per campaign.</p>
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="chartCampaignPerformance"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart 4: Donation Categories (Circular Chart) -->
+                    <div class="col-lg-6">
+                        <div class="chart-widget-card">
+                            <div class="chart-widget-header">
+                                <h3 class="chart-widget-title">
+                                    <i class="bi bi-diagram-3-fill"></i> Donation Categories
+                                </h3>
+                                <span class="badge" style="background-color: var(--sage-green); color: var(--emerald-green); font-weight: 700;">Sector Allocation</span>
+                            </div>
+                            <p class="text-muted small mb-3">Fund allocation grouped by relief sectors (Healthcare, Clean Water, Education, Food, Winter).</p>
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="chartDonationCategories"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Bootstrap 5 JavaScript Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Chart.js Initialization Scripts with Project Color Theme -->
+    <script>
+        // Project Theme Colors
+        const THEME = {
+            emerald: '#176B50',
+            emeraldDark: '#0f4c39',
+            emeraldLight: '#2ea880',
+            sage: '#DCEBE2',
+            sageDark: '#9cc4b0',
+            gold: '#D6B879',
+            goldLight: '#e8d2a0',
+            charcoal: '#26332D',
+            white: '#FFFFFF'
+        };
+
+        // Inject dynamic server data from MySQL
+        const dataDistribution = {{ chart_distribution | tojson }};
+        const dataMonthly = {{ chart_monthly | tojson }};
+        const dataPerformance = {{ chart_performance | tojson }};
+        const dataCategories = {{ chart_categories | tojson }};
+
+        // Global Chart Defaults
+        Chart.defaults.font.family = "'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif";
+        Chart.defaults.color = THEME.charcoal;
+        Chart.defaults.plugins.tooltip.padding = 10;
+        Chart.defaults.plugins.tooltip.cornerRadius = 8;
+        Chart.defaults.plugins.tooltip.backgroundColor = THEME.charcoal;
+
+        // ==============================================================
+        // Chart 1: Donation Distribution (Doughnut Chart)
+        // ==============================================================
+        const ctxDistribution = document.getElementById('chartDonationDistribution').getContext('2d');
+        new Chart(ctxDistribution, {
+            type: 'doughnut',
+            data: {
+                labels: dataDistribution.labels,
+                datasets: [{
+                    data: dataDistribution.data,
+                    backgroundColor: [
+                        THEME.emerald,
+                        THEME.gold,
+                        THEME.sageDark,
+                        THEME.emeraldLight,
+                        THEME.goldLight
+                    ],
+                    borderColor: THEME.white,
+                    borderWidth: 2,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 12,
+                            padding: 14,
+                            font: { size: 11, weight: '600' }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ` ${context.label}: PKR ${Number(context.raw).toLocaleString()}`;
+                            }
+                        }
+                    }
+                },
+                cutout: '62%'
+            }
+        });
+
+        // ==============================================================
+        // Chart 2: Monthly Donation Overview (Smooth Line Chart)
+        // ==============================================================
+        const ctxMonthly = document.getElementById('chartMonthlyOverview').getContext('2d');
+        
+        // Gradient fill for line chart
+        const gradientLine = ctxMonthly.createLinearGradient(0, 0, 0, 260);
+        gradientLine.addColorStop(0, 'rgba(23, 107, 80, 0.45)');
+        gradientLine.addColorStop(1, 'rgba(220, 235, 226, 0.05)');
+
+        new Chart(ctxMonthly, {
+            type: 'line',
+            data: {
+                labels: dataMonthly.labels,
+                datasets: [{
+                    label: 'Donation Amount (PKR)',
+                    data: dataMonthly.data,
+                    borderColor: THEME.emerald,
+                    backgroundColor: gradientLine,
+                    fill: true,
+                    tension: 0.45, // Smooth curves
+                    borderWidth: 3,
+                    pointBackgroundColor: THEME.gold,
+                    pointBorderColor: THEME.white,
+                    pointBorderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ` Total: PKR ${Number(context.raw).toLocaleString()}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(220, 235, 226, 0.6)'
+                        },
+                        ticks: {
+                            callback: function(val) {
+                                return 'PKR ' + (val >= 1000 ? (val / 1000) + 'k' : val);
+                            },
+                            font: { size: 11 }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: { size: 11, weight: '600' }
+                        }
+                    }
+                }
+            }
+        });
+
+        // ==============================================================
+        // Chart 3: Campaign Performance (Bar Chart Target vs Collected)
+        // ==============================================================
+        const ctxPerformance = document.getElementById('chartCampaignPerformance').getContext('2d');
+        new Chart(ctxPerformance, {
+            type: 'bar',
+            data: {
+                labels: dataPerformance.labels.map(name => name.length > 18 ? name.substring(0, 18) + '...' : name),
+                datasets: [
+                    {
+                        label: 'Target Amount',
+                        data: dataPerformance.target_data,
+                        backgroundColor: THEME.sageDark,
+                        borderRadius: 6,
+                        borderSkipped: false
+                    },
+                    {
+                        label: 'Collected Amount',
+                        data: dataPerformance.collected_data,
+                        backgroundColor: THEME.emerald,
+                        borderRadius: 6,
+                        borderSkipped: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            boxWidth: 12,
+                            padding: 12,
+                            font: { size: 11, weight: '600' }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ` ${context.dataset.label}: PKR ${Number(context.raw).toLocaleString()}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(220, 235, 226, 0.6)'
+                        },
+                        ticks: {
+                            callback: function(val) {
+                                return 'PKR ' + (val >= 1000 ? (val / 1000) + 'k' : val);
+                            },
+                            font: { size: 11 }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: { size: 10, weight: '600' }
+                        }
+                    }
+                }
+            }
+        });
+
+        // ==============================================================
+        // Chart 4: Donation Categories (Circular Chart)
+        // ==============================================================
+        const ctxCategories = document.getElementById('chartDonationCategories').getContext('2d');
+        new Chart(ctxCategories, {
+            type: 'pie',
+            data: {
+                labels: dataCategories.labels,
+                datasets: [{
+                    data: dataCategories.data,
+                    backgroundColor: [
+                        THEME.emerald,
+                        THEME.gold,
+                        THEME.sageDark,
+                        THEME.emeraldLight,
+                        THEME.goldLight
+                    ],
+                    borderColor: THEME.white,
+                    borderWidth: 2,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 12,
+                            padding: 14,
+                            font: { size: 11, weight: '600' }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ` ${context.label}: PKR ${Number(context.raw).toLocaleString()}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // ==============================================================
+        // Topbar Global Live Search Handler
+        // ==============================================================
+        (function () {
+            const searchInput = document.getElementById('globalSearchInput');
+            const dropdown = document.getElementById('globalSearchDropdown');
+            if (!searchInput || !dropdown) return;
+
+            let debounceTimer = null;
+            searchInput.addEventListener('input', function () {
+                const q = this.value.trim();
+                clearTimeout(debounceTimer);
+                if (q.length < 2) {
+                    dropdown.classList.remove('show');
+                    dropdown.replaceChildren();
+                    return;
+                }
+                debounceTimer = setTimeout(() => {
+                    fetch('/api/search?q=' + encodeURIComponent(q))
+                        .then(res => res.json())
+                        .then(data => {
+                            dropdown.replaceChildren();
+                            if (!data.success || !data.results || data.results.length === 0) {
+                                const empty = document.createElement('div');
+                                empty.className = 'px-3 py-2 text-muted small';
+                                empty.textContent = 'No matching records found across Donors, Campaigns, Donations, or Beneficiaries.';
+                                dropdown.appendChild(empty);
+                            } else {
+                                data.results.forEach(item => {
+                                    const a = document.createElement('a');
+                                    a.href = item.url;
+                                    a.className = 'dropdown-item rounded-3 py-2 px-2 d-flex align-items-center gap-2';
+
+                                    const icon = document.createElement('i');
+                                    icon.className = 'bi ' + item.icon + ' text-success';
+
+                                    const textWrap = document.createElement('div');
+                                    textWrap.className = 'flex-grow-1 text-truncate';
+
+                                    const title = document.createElement('div');
+                                    title.className = 'fw-semibold small text-dark text-truncate';
+                                    title.textContent = item.label;
+
+                                    const sub = document.createElement('div');
+                                    sub.className = 'text-muted';
+                                    sub.style.fontSize = '0.75rem';
+                                    sub.textContent = item.type + ' • ' + item.sub;
+
+                                    textWrap.appendChild(title);
+                                    textWrap.appendChild(sub);
+                                    a.appendChild(icon);
+                                    a.appendChild(textWrap);
+                                    dropdown.appendChild(a);
+                                });
+                            }
+                            dropdown.classList.add('show');
+                        })
+                        .catch(() => dropdown.classList.remove('show'));
+                }, 220);
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.classList.remove('show');
+                }
+            });
+        })();
+    </script>
+
+</body>
+</html>

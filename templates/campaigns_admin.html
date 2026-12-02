@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaign Management | Charity Care Admin</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom Theme Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-layout">
+        
+        <!-- ===================================================== -->
+        <!-- Sidebar (Exactly 8 Items)                             -->
+        <!-- ===================================================== -->
+        <aside class="dashboard-sidebar">
+            <div>
+                <div class="d-flex align-items-center justify-content-between">
+                    <a href="{{ url_for('dashboard') }}" class="sidebar-brand flex-grow-1 mb-0 border-0 pb-2">
+                        <i class="bi bi-heart-pulse-fill"></i>
+                        <div>
+                            <div class="sidebar-brand-text">Charity Care</div>
+                            <small class="text-white-50" style="font-size: 0.72rem; letter-spacing: 0.5px;">ADMIN PANEL</small>
+                        </div>
+                    </a>
+                    <button class="btn btn-outline-light btn-sm d-lg-none ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarCollapseMenu" aria-expanded="false" aria-controls="sidebarCollapseMenu" aria-label="Toggle Navigation">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                </div>
+                <div class="border-bottom border-secondary opacity-25 mb-3 d-none d-lg-block"></div>
+
+                <div class="collapse d-lg-block" id="sidebarCollapseMenu">
+                <ul class="sidebar-menu">
+                    <!-- Item 1: Dashboard -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <!-- Item 2: Donor Management -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('donor_management') }}" class="sidebar-link">
+                            <i class="bi bi-people-fill"></i>
+                            <span>Donor Management</span>
+                        </a>
+                    </li>
+                    <!-- Item 3: Donation Management -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('donation_management') }}" class="sidebar-link">
+                            <i class="bi bi-cash-coin"></i>
+                            <span>Donation Management</span>
+                        </a>
+                    </li>
+                    <!-- Item 4: Campaign Management (Active) -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('campaign_management') }}" class="sidebar-link active">
+                            <i class="bi bi-flag-fill"></i>
+                            <span>Campaign Management</span>
+                        </a>
+                    </li>
+                    <!-- Item 5: Beneficiary Management -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('beneficiary_management') }}" class="sidebar-link">
+                            <i class="bi bi-person-heart"></i>
+                            <span>Beneficiary Management</span>
+                        </a>
+                    </li>
+                    <!-- Item 6: Reports -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('reports') }}" class="sidebar-link">
+                            <i class="bi bi-bar-chart-line-fill"></i>
+                            <span>Reports</span>
+                        </a>
+                    </li>
+                    <!-- Item 7: Settings -->
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('settings') }}" class="sidebar-link">
+                            <i class="bi bi-gear-fill"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                    <!-- Item 8: Logout -->
+                    <li class="sidebar-item mt-3">
+                        <a href="{{ url_for('logout') }}" class="sidebar-link sidebar-link-logout">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+                </div>
+            </div>
+
+            <div class="pt-3 border-top border-secondary text-white-50 small">
+                <div class="fw-semibold text-white small">Charity Care Foundation</div>
+                <div style="font-size: 0.75rem;">Admin Portal &copy; 2026</div>
+            </div>
+        </aside>
+
+        <!-- ===================================================== -->
+        <!-- Main Area                                             -->
+        <!-- ===================================================== -->
+        <main class="dashboard-main">
+
+            <!-- Top Navigation Bar -->
+            <header class="dashboard-topbar">
+                <form class="topbar-search-form" method="GET" action="{{ url_for('campaign_management') }}">
+                    <i class="bi bi-search topbar-search-icon"></i>
+                    <input type="text" class="topbar-search-input" name="q" value="{{ q or '' }}" placeholder="Search campaigns by name, status, or description..." aria-label="Search">
+                </form>
+
+                <div class="topbar-right">
+                    <div class="topbar-date">
+                        <i class="bi bi-calendar3" style="color: var(--champagne-gold);"></i>
+                        <span>{{ current_date }}</span>
+                    </div>
+
+                    <div class="dropdown">
+                        <button type="button" class="notification-btn" data-bs-toggle="dropdown" aria-expanded="false" title="System Notifications">
+                            <i class="bi bi-bell-fill"></i>
+                            {% if notification_count > 0 %}<span class="notification-badge"></span>{% endif %}
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-0 mt-2" style="width: 320px; overflow: hidden;">
+                            <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center" style="background-color: var(--warm-ivory);">
+                                <span class="fw-bold small" style="color: var(--dark-charcoal);">Recent Activity</span>
+                                <span class="badge rounded-pill" style="background-color: var(--emerald-green);">{{ notification_count }} Alerts</span>
+                            </div>
+                            <div style="max-height: 280px; overflow-y: auto;">
+                                {% if admin_notifications %}
+                                    {% for n in admin_notifications %}
+                                    <a href="{{ n.url }}" class="dropdown-item py-2 px-3 border-bottom text-wrap">
+                                        <div class="d-flex align-items-start gap-2">
+                                            <i class="bi {{ n.icon }} mt-1"></i>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-semibold small text-dark">{{ n.title }}</div>
+                                                <div class="text-muted" style="font-size: 0.75rem;">{{ n.subtitle }} &bull; {{ n.date }}</div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="p-3 text-center text-muted small">No recent notifications.</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="{{ url_for('settings') }}" class="admin-profile-pill text-decoration-none" title="Admin Profile & Settings">
+                        <div class="admin-avatar">
+                            {{ session.get('admin_name', 'A')[0]|upper }}
+                        </div>
+                        <div class="d-none d-sm-block">
+                            <div class="fw-bold small text-dark">Welcome, Admin</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">{{ session.get('admin_email', 'admin@charity.com') }}</div>
+                        </div>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="dashboard-content">
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'danger' or category == 'error' else category }} alert-dismissible fade show small mb-4" role="alert">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                                <div>{{ message }}</div>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Title & Action Bar -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1" style="color: var(--dark-charcoal);">
+                            <i class="bi bi-flag-fill me-2" style="color: var(--emerald-green);"></i>Campaign Management
+                        </h2>
+                        <p class="text-muted small mb-0">Plan, track, and manage charitable fundraising campaigns and monitored progress.</p>
+                    </div>
+                    <button type="button" class="btn btn-emerald" data-bs-toggle="modal" data-bs-target="#createCampaignModal">
+                        <i class="bi bi-plus-circle-fill"></i> Create Campaign
+                    </button>
+                </div>
+
+                <!-- Summary KPI Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="kpi-summary-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small fw-bold text-uppercase">Total Campaigns</div>
+                                    <h4 class="fw-bold mb-0 text-dark">{{ total_count }}</h4>
+                                </div>
+                                <div class="rounded-circle p-2" style="background-color: var(--sage-green); color: var(--emerald-green);">
+                                    <i class="bi bi-flag fs-5"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="kpi-summary-card kpi-success">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small fw-bold text-uppercase">Active Campaigns</div>
+                                    <h4 class="fw-bold mb-0 text-success">{{ active_count }}</h4>
+                                </div>
+                                <div class="rounded-circle p-2" style="background-color: #d1e7dd; color: #0f5132;">
+                                    <i class="bi bi-broadcast fs-5"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="kpi-summary-card kpi-gold">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small fw-bold text-uppercase">Target Overall</div>
+                                    <h4 class="fw-bold mb-0 text-dark">PKR {{ "{:,.0f}".format(total_target_all) }}</h4>
+                                </div>
+                                <div class="rounded-circle p-2" style="background-color: #fcf4e4; color: #b89855;">
+                                    <i class="bi bi-bullseye fs-5"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="kpi-summary-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small fw-bold text-uppercase">Collected Total</div>
+                                    <h4 class="fw-bold mb-0" style="color: var(--emerald-green);">PKR {{ "{:,.0f}".format(total_collected_all) }}</h4>
+                                </div>
+                                <div class="rounded-circle p-2" style="background-color: var(--sage-green); color: var(--emerald-green);">
+                                    <i class="bi bi-cash-stack fs-5"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search and Filter Bar -->
+                <div class="card filter-panel-card mb-4">
+                    <div class="card-body p-3">
+                        <form method="GET" action="{{ url_for('campaign_management') }}" class="row g-3 align-items-end">
+                            <div class="col-lg-6 col-md-12">
+                                <label class="form-label small text-muted mb-1">Search Campaigns</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                    <input type="text" class="form-control" name="q" value="{{ q or '' }}" placeholder="Search by campaign name, description, or status...">
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-md-8">
+                                <label class="form-label small text-muted mb-1">Filter by Status</label>
+                                <select class="form-select form-select-sm" name="status">
+                                    <option value="">All Statuses</option>
+                                    <option value="Active" {% if status_filter == 'Active' %}selected{% endif %}>Active</option>
+                                    <option value="Completed" {% if status_filter == 'Completed' %}selected{% endif %}>Completed</option>
+                                    <option value="Paused" {% if status_filter == 'Paused' %}selected{% endif %}>Paused</option>
+                                    <option value="Upcoming" {% if status_filter == 'Upcoming' %}selected{% endif %}>Upcoming</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-2 col-md-4 d-flex gap-2">
+                                <button type="submit" class="btn btn-emerald btn-sm flex-grow-1" title="Apply Filter">
+                                    <i class="bi bi-funnel-fill me-1"></i> Filter
+                                </button>
+                                {% if q or status_filter %}
+                                <a href="{{ url_for('campaign_management') }}" class="btn btn-soft-secondary btn-sm" title="Clear Filters">
+                                    <i class="bi bi-x-lg"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- ===================================================== -->
+                <!-- Track Campaign Progress: Campaign Cards with Bars    -->
+                <!-- ===================================================== -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0" style="color: var(--dark-charcoal);">
+                            <i class="bi bi-graph-up-arrow me-2" style="color: var(--champagne-gold);"></i>Track Campaign Progress
+                        </h5>
+                        <span class="badge bg-light text-dark border">{{ campaigns|length }} campaigns displayed</span>
+                    </div>
+
+                    {% if campaigns %}
+                    <div class="row g-3">
+                        {% for c in campaigns %}
+                        <div class="col-md-6 col-lg-4">
+                            <div class="card h-100 border-0 shadow-sm rounded-4 p-3 bg-white d-flex flex-column justify-content-between position-relative">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                        <h6 class="fw-bold mb-0 text-truncate" title="{{ c.campaign_name }}" style="color: var(--dark-charcoal); max-width: 70%;">
+                                            {{ c.campaign_name }}
+                                        </h6>
+                                        {% if c.campaign_status == 'Active' %}
+                                        <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle">
+                                            <i class="bi bi-dot"></i> Active
+                                        </span>
+                                        {% elif c.campaign_status == 'Completed' %}
+                                        <span class="badge rounded-pill bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                            Completed
+                                        </span>
+                                        {% else %}
+                                        <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                                            {{ c.campaign_status }}
+                                        </span>
+                                        {% endif %}
+                                    </div>
+
+                                    <p class="text-muted small mb-3" style="height: 38px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                                        {{ c.description or 'No detailed description provided for this campaign.' }}
+                                    </p>
+
+                                    <!-- Progress Metric -->
+                                    <div class="d-flex justify-content-between align-items-baseline mb-1">
+                                        <span class="small text-muted">Progress</span>
+                                        <span class="fw-bold small" style="color: var(--emerald-green);">
+                                            {{ c.progress_actual }}%
+                                        </span>
+                                    </div>
+                                    <div class="progress mb-3" style="height: 8px; border-radius: 4px; background-color: var(--sage-green);">
+                                        <div class="progress-bar" role="progressbar" 
+                                             style="width: {{ c.progress_percentage }}%; background-color: var(--emerald-green);" 
+                                             aria-valuenow="{{ c.progress_actual }}" aria-valuemin="0" aria-valuemax="100">
+                                        </div>
+                                    </div>
+
+                                    <!-- Target vs Collected amounts -->
+                                    <div class="d-flex justify-content-between small p-2 rounded-3 mb-2" style="background-color: var(--warm-ivory);">
+                                        <div>
+                                            <div class="text-muted" style="font-size: 0.72rem;">COLLECTED</div>
+                                            <div class="fw-bold" style="color: var(--emerald-green);">PKR {{ "{:,.0f}".format(c.collected_val) }}</div>
+                                        </div>
+                                        <div class="text-end">
+                                            <div class="text-muted" style="font-size: 0.72rem;">TARGET</div>
+                                            <div class="fw-bold text-dark">PKR {{ "{:,.0f}".format(c.target_val) }}</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between text-muted" style="font-size: 0.75rem;">
+                                        <span><i class="bi bi-calendar-event me-1"></i>{{ c.start_date_str }}</span>
+                                        <span>to {{ c.end_date_str }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-3 pt-2 border-top d-flex justify-content-end gap-2">
+                                    <button class="btn btn-sm btn-action-view" onclick="viewCampaign({{ c.campaign_id }})" title="View Details">
+                                        <i class="bi bi-eye"></i> Details
+                                    </button>
+                                    <button class="btn btn-sm btn-action-edit" onclick="openEditCampaign({{ c.campaign_id }})" title="Edit Campaign">
+                                        <i class="bi bi-pencil"></i> Edit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-light border text-center py-4 rounded-4">
+                        <i class="bi bi-info-circle text-muted fs-4 d-block mb-2"></i>
+                        No campaigns found matching your query.
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- ===================================================== -->
+                <!-- Campaign Data Table                                   -->
+                <!-- ===================================================== -->
+                <div class="card data-table-card mb-5">
+                    <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0" style="color: var(--dark-charcoal);">
+                            <i class="bi bi-table me-2" style="color: var(--emerald-green);"></i>All Campaigns Table
+                        </h5>
+                        <span class="badge rounded-pill px-3 py-2" style="background-color: var(--sage-green); color: var(--emerald-green); font-size: 0.82rem;">{{ campaigns|length }} records</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" id="campaignsTable">
+                            <thead class="table-theme-head">
+                                <tr>
+                                    <th class="ps-4" style="width: 100px;">Campaign ID</th>
+                                    <th>Campaign Name</th>
+                                    <th>Description</th>
+                                    <th class="text-end">Target Amount</th>
+                                    <th class="text-end">Collected Amount</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Campaign Status</th>
+                                    <th class="text-center pe-4" style="width: 150px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if campaigns %}
+                                    {% for c in campaigns %}
+                                    <tr>
+                                        <!-- Campaign ID -->
+                                        <td class="ps-4 fw-semibold text-muted">
+                                            #{{ c.campaign_id }}
+                                        </td>
+
+                                        <!-- Campaign Name -->
+                                        <td>
+                                            <div class="fw-bold" style="color: var(--dark-charcoal);">{{ c.campaign_name }}</div>
+                                            <small class="text-muted">{{ c.donor_donations_count }} completed donations</small>
+                                        </td>
+
+                                        <!-- Description -->
+                                        <td>
+                                            <span class="d-inline-block text-truncate" style="max-width: 200px;" title="{{ c.description }}">
+                                                {{ c.description or '—' }}
+                                            </span>
+                                        </td>
+
+                                        <!-- Target Amount -->
+                                        <td class="text-end fw-semibold text-dark">
+                                            PKR {{ "{:,.2f}".format(c.target_val) }}
+                                        </td>
+
+                                        <!-- Collected Amount -->
+                                        <td class="text-end fw-bold" style="color: var(--emerald-green);">
+                                            PKR {{ "{:,.2f}".format(c.collected_val) }}
+                                            <div class="progress mt-1" style="height: 4px;">
+                                                <div class="progress-bar" style="width: {{ c.progress_percentage }}%; background-color: var(--emerald-green);"></div>
+                                            </div>
+                                        </td>
+
+                                        <!-- Start Date -->
+                                        <td>
+                                            <span class="badge bg-light text-dark border">{{ c.start_date_str }}</span>
+                                        </td>
+
+                                        <!-- End Date -->
+                                        <td>
+                                            <span class="badge bg-light text-dark border">{{ c.end_date_str }}</span>
+                                        </td>
+
+                                        <!-- Campaign Status -->
+                                        <td>
+                                            {% if c.campaign_status == 'Active' %}
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                                Active
+                                            </span>
+                                            {% elif c.campaign_status == 'Completed' %}
+                                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1">
+                                                Completed
+                                            </span>
+                                            {% else %}
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">
+                                                {{ c.campaign_status }}
+                                            </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <!-- Actions -->
+                                        <td class="text-center pe-4">
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <button type="button" class="btn btn-action-view" onclick="viewCampaign({{ c.campaign_id }})" title="View Campaign">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-action-edit" onclick="openEditCampaign({{ c.campaign_id }})" title="Edit Campaign">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-action-delete" data-id="{{ c.campaign_id }}" data-name="{{ c.campaign_name }}" onclick="confirmDeleteCampaign(this)" title="Delete Campaign">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="9" class="text-center py-5 text-muted">
+                                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                            No campaign records found matching the criteria.
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- Modal 1: Create Campaign                              -->
+    <!-- ===================================================== -->
+    <div class="modal fade" id="createCampaignModal" tabindex="-1" aria-labelledby="createCampaignModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <form action="{{ url_for('create_campaign') }}" method="POST">
+                    <div class="modal-header border-bottom px-4 py-3" style="background-color: var(--warm-ivory);">
+                        <h5 class="modal-title fw-bold" id="createCampaignModalLabel" style="color: var(--emerald-green);">
+                            <i class="bi bi-plus-circle-fill me-2"></i>Create New Campaign
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label for="create_campaign_name" class="form-label small fw-semibold">Campaign Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="create_campaign_name" name="campaign_name" required placeholder="e.g. Ramadan Rashan Drive">
+                        </div>
+                        <div class="mb-3">
+                            <label for="create_description" class="form-label small fw-semibold">Description</label>
+                            <textarea class="form-control" id="create_description" name="description" rows="3" placeholder="Provide background and goals of the campaign..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="create_target_amount" class="form-label small fw-semibold">Target Amount (PKR) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">PKR</span>
+                                <input type="number" step="0.01" min="1" class="form-control" id="create_target_amount" name="target_amount" required placeholder="500000.00">
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label for="create_start_date" class="form-label small fw-semibold">Start Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="create_start_date" name="start_date" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="create_end_date" class="form-label small fw-semibold">End Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="create_end_date" name="end_date" required>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label for="create_campaign_status" class="form-label small fw-semibold">Campaign Status <span class="text-danger">*</span></label>
+                            <select class="form-select" id="create_campaign_status" name="campaign_status" required>
+                                <option value="Active" selected>Active</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Paused">Paused</option>
+                                <option value="Upcoming">Upcoming</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top px-4 py-3 bg-light">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-emerald btn-sm px-3">
+                            <i class="bi bi-check-lg me-1"></i> Save Campaign
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- Modal 2: Edit Campaign                                -->
+    <!-- ===================================================== -->
+    <div class="modal fade" id="editCampaignModal" tabindex="-1" aria-labelledby="editCampaignModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <form id="editCampaignForm" method="POST">
+                    <div class="modal-header border-bottom px-4 py-3" style="background-color: var(--warm-ivory);">
+                        <h5 class="modal-title fw-bold" id="editCampaignModalLabel" style="color: var(--emerald-green);">
+                            <i class="bi bi-pencil-square me-2"></i>Edit Campaign
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label for="edit_campaign_name" class="form-label small fw-semibold">Campaign Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="edit_campaign_name" name="campaign_name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit_description" class="form-label small fw-semibold">Description</label>
+                            <textarea class="form-control" id="edit_description" name="description" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit_target_amount" class="form-label small fw-semibold">Target Amount (PKR) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">PKR</span>
+                                <input type="number" step="0.01" min="1" class="form-control" id="edit_target_amount" name="target_amount" required>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label for="edit_start_date" class="form-label small fw-semibold">Start Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="edit_start_date" name="start_date" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit_end_date" class="form-label small fw-semibold">End Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="edit_end_date" name="end_date" required>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label for="edit_campaign_status" class="form-label small fw-semibold">Campaign Status <span class="text-danger">*</span></label>
+                            <select class="form-select" id="edit_campaign_status" name="campaign_status" required>
+                                <option value="Active">Active</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Paused">Paused</option>
+                                <option value="Upcoming">Upcoming</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top px-4 py-3 bg-light">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-emerald btn-sm px-3">
+                            <i class="bi bi-save me-1"></i> Update Campaign
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- Modal 3: View Campaign                                -->
+    <!-- ===================================================== -->
+    <div class="modal fade" id="viewCampaignModal" tabindex="-1" aria-labelledby="viewCampaignModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-bottom px-4 py-3" style="background-color: var(--warm-ivory);">
+                    <h5 class="modal-title fw-bold" id="viewCampaignModalLabel" style="color: var(--dark-charcoal);">
+                        <i class="bi bi-info-circle-fill me-2" style="color: var(--emerald-green);"></i>Campaign Details
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="text-center mb-4">
+                        <div class="d-inline-flex p-3 rounded-circle mb-2" style="background-color: var(--sage-green); color: var(--emerald-green);">
+                            <i class="bi bi-flag-fill fs-2"></i>
+                        </div>
+                        <h5 class="fw-bold mb-1" id="view_campaign_name" style="color: var(--dark-charcoal);">Campaign Name</h5>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle" id="view_campaign_status">Active</span>
+                    </div>
+
+                    <div class="card border-0 rounded-3 p-3 mb-3" style="background-color: var(--warm-ivory);">
+                        <div class="d-flex justify-content-between align-items-baseline mb-1">
+                            <span class="small text-muted">Progress Tracking</span>
+                            <span class="fw-bold small" id="view_campaign_progress_text" style="color: var(--emerald-green);">0%</span>
+                        </div>
+                        <div class="progress mb-2" style="height: 10px; border-radius: 5px;">
+                            <div class="progress-bar" id="view_campaign_progress_bar" style="width: 0%; background-color: var(--emerald-green);"></div>
+                        </div>
+                        <div class="d-flex justify-content-between small">
+                            <div>
+                                <span class="text-muted d-block" style="font-size: 0.72rem;">COLLECTED</span>
+                                <strong id="view_collected_amount" style="color: var(--emerald-green);">PKR 0.00</strong>
+                            </div>
+                            <div class="text-end">
+                                <span class="text-muted d-block" style="font-size: 0.72rem;">TARGET</span>
+                                <strong id="view_target_amount" class="text-dark">PKR 0.00</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="list-group list-group-flush small">
+                        <div class="list-group-item d-flex justify-content-between px-0 py-2">
+                            <span class="text-muted">Campaign ID</span>
+                            <span class="fw-semibold" id="view_campaign_id">—</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between px-0 py-2">
+                            <span class="text-muted">Duration</span>
+                            <span class="fw-semibold" id="view_campaign_dates">—</span>
+                        </div>
+                        <div class="list-group-item px-0 py-2">
+                            <span class="text-muted d-block mb-1">Description</span>
+                            <p class="mb-0 text-dark bg-light p-2 rounded" id="view_campaign_description" style="font-size: 0.85rem; white-space: pre-line;">—</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top px-4 py-3 bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- Modal 4: Delete Campaign                              -->
+    <!-- ===================================================== -->
+    <div class="modal fade" id="deleteCampaignModal" tabindex="-1" aria-labelledby="deleteCampaignModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <form id="deleteCampaignForm" method="POST">
+                    <div class="modal-header border-bottom px-4 py-3 bg-danger text-white">
+                        <h5 class="modal-title fw-bold" id="deleteCampaignModalLabel">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>Delete Campaign
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <p class="mb-2">Are you sure you want to permanently delete campaign <strong id="delete_campaign_name_display"></strong>?</p>
+                        <div class="alert alert-warning small mb-0">
+                            <i class="bi bi-shield-exclamation me-1"></i>
+                            <strong>Note:</strong> Campaigns with existing donation records cannot be deleted so financial history remains accurate.
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top px-4 py-3 bg-light">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger btn-sm px-3">
+                            <i class="bi bi-trash me-1"></i> Delete Campaign
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <!-- Campaign Page Interactive Scripts -->
+    <script>
+        function viewCampaign(id) {
+            fetch('/api/campaigns/' + id)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const c = data.campaign;
+                        document.getElementById('view_campaign_id').innerText = '#' + c.campaign_id;
+                        document.getElementById('view_campaign_name').innerText = c.campaign_name;
+                        document.getElementById('view_campaign_status').innerText = c.campaign_status;
+                        document.getElementById('view_campaign_description').innerText = c.description || 'No description provided.';
+                        document.getElementById('view_target_amount').innerText = 'PKR ' + Number(c.target_val).toLocaleString('en-US', {minimumFractionDigits: 2});
+                        document.getElementById('view_collected_amount').innerText = 'PKR ' + Number(c.collected_val).toLocaleString('en-US', {minimumFractionDigits: 2});
+                        document.getElementById('view_campaign_dates').innerText = c.start_date_str + ' to ' + c.end_date_str;
+                        
+                        const prog = c.progress_percentage || 0;
+                        document.getElementById('view_campaign_progress_text').innerText = prog + '%';
+                        document.getElementById('view_campaign_progress_bar').style.width = Math.min(100, prog) + '%';
+                        
+                        const modal = new bootstrap.Modal(document.getElementById('viewCampaignModal'));
+                        modal.show();
+                    } else {
+                        alert(data.message || 'Failed to fetch campaign details.');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Error connecting to server.');
+                });
+        }
+
+        function openEditCampaign(id) {
+            fetch('/api/campaigns/' + id)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const c = data.campaign;
+                        document.getElementById('editCampaignForm').action = '/campaigns/edit/' + c.campaign_id;
+                        document.getElementById('edit_campaign_name').value = c.campaign_name;
+                        document.getElementById('edit_description').value = c.description || '';
+                        document.getElementById('edit_target_amount').value = c.target_val;
+                        document.getElementById('edit_start_date').value = c.start_date_str;
+                        document.getElementById('edit_end_date').value = c.end_date_str;
+                        document.getElementById('edit_campaign_status').value = c.campaign_status;
+                        
+                        const modal = new bootstrap.Modal(document.getElementById('editCampaignModal'));
+                        modal.show();
+                    } else {
+                        alert(data.message || 'Failed to fetch campaign details.');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Error connecting to server.');
+                });
+        }
+
+        function confirmDeleteCampaign(btn) {
+            const id = btn.dataset.id;
+            const name = btn.dataset.name;
+            document.getElementById('deleteCampaignForm').action = '/campaigns/delete/' + id;
+            document.getElementById('delete_campaign_name_display').innerText = '"' + name + '" (ID #' + id + ')';
+            const modal = new bootstrap.Modal(document.getElementById('deleteCampaignModal'));
+            modal.show();
+        }
+    </script>
+</body>
+</html>
