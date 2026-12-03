@@ -41,7 +41,7 @@ def _get_recent_notifications():
         with conn.cursor() as cursor:
             cursor.execute("""
                 SELECT dn.donation_id, dn.donation_amount, dn.donation_status,
-                       DATE_FORMAT(dn.donation_date, '%%b %%d, %%Y') AS date_str,
+                       DATE_FORMAT(dn.donation_date, '%b %d, %Y') AS date_str,
                        d.full_name AS donor_name, c.campaign_name
                 FROM `Donations` dn
                 JOIN `Donors` d ON dn.donor_id = d.donor_id
@@ -494,8 +494,8 @@ def dashboard():
             # --- Chart 2: Monthly Donation Overview (Smooth Line Chart) ---
             cursor.execute("""
                 SELECT 
-                    DATE_FORMAT(donation_date, '%%b %%Y') AS month_label,
-                    DATE_FORMAT(donation_date, '%%Y-%%m') AS sort_key,
+                    DATE_FORMAT(donation_date, '%b %Y') AS month_label,
+                    DATE_FORMAT(donation_date, '%Y-%m') AS sort_key,
                     COALESCE(SUM(donation_amount), 0) AS monthly_amount
                 FROM `Donations`
                 GROUP BY sort_key, month_label
@@ -523,11 +523,11 @@ def dashboard():
             cursor.execute("""
                 SELECT 
                     CASE 
-                        WHEN c.campaign_name LIKE '%%Medical%%' THEN 'Healthcare'
-                        WHEN c.campaign_name LIKE '%%Water%%' THEN 'Clean Water'
-                        WHEN c.campaign_name LIKE '%%Education%%' THEN 'Education'
-                        WHEN c.campaign_name LIKE '%%Winter%%' THEN 'Winter Relief'
-                        WHEN c.campaign_name LIKE '%%Rashan%%' OR c.campaign_name LIKE '%%Food%%' THEN 'Food Assistance'
+                        WHEN c.campaign_name LIKE '%Medical%' THEN 'Healthcare'
+                        WHEN c.campaign_name LIKE '%Water%' THEN 'Clean Water'
+                        WHEN c.campaign_name LIKE '%Education%' THEN 'Education'
+                        WHEN c.campaign_name LIKE '%Winter%' THEN 'Winter Relief'
+                        WHEN c.campaign_name LIKE '%Rashan%' OR c.campaign_name LIKE '%Food%' THEN 'Food Assistance'
                         ELSE 'General Relief'
                     END AS category_name,
                     COALESCE(SUM(d.donation_amount), 0) AS category_amount

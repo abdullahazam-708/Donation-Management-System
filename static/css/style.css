@@ -1270,23 +1270,36 @@ h6 {
     overflow: hidden;
 }
 
+.data-table-card tbody td {
+    padding: 0.75rem 0.5rem;
+    font-size: 0.84rem;
+    border-color: rgba(220, 235, 226, 0.6);
+}
+
 .table-theme-head th {
     background-color: var(--warm-ivory) !important;
     color: var(--dark-charcoal) !important;
-    font-size: 0.78rem;
+    font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.35px;
     border-bottom: 2px solid var(--sage-green) !important;
-    padding-top: 0.9rem;
-    padding-bottom: 0.9rem;
-    white-space: nowrap;
+    padding: 0.8rem 0.5rem;
 }
 
-.data-table-card tbody td {
-    padding-top: 0.85rem;
-    padding-bottom: 0.85rem;
-    border-color: rgba(220, 235, 226, 0.6);
+.report-tabs-nav .nav-link {
+    border-radius: 12px;
+    color: var(--dark-charcoal) !important;
+}
+
+.report-tabs-nav .nav-link::after {
+    display: none;
+}
+
+.report-tabs-nav .nav-link.active {
+    background-color: var(--emerald-green) !important;
+    color: var(--white) !important;
+    box-shadow: 0 4px 12px rgba(23, 107, 80, 0.22);
 }
 
 .btn-action-view {

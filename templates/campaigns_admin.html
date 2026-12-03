@@ -226,7 +226,7 @@
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     <div class="text-muted small fw-bold text-uppercase">Target Overall</div>
-                                    <h4 class="fw-bold mb-0 text-dark">PKR {{ "{:,.0f}".format(total_target_all) }}</h4>
+                                    <h5 class="fw-bold mb-0 text-dark text-nowrap">PKR {{ "{:,.0f}".format(total_target_all) }}</h5>
                                 </div>
                                 <div class="rounded-circle p-2" style="background-color: #fcf4e4; color: #b89855;">
                                     <i class="bi bi-bullseye fs-5"></i>
@@ -239,7 +239,7 @@
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     <div class="text-muted small fw-bold text-uppercase">Collected Total</div>
-                                    <h4 class="fw-bold mb-0" style="color: var(--emerald-green);">PKR {{ "{:,.0f}".format(total_collected_all) }}</h4>
+                                    <h5 class="fw-bold mb-0 text-nowrap" style="color: var(--emerald-green);">PKR {{ "{:,.0f}".format(total_collected_all) }}</h5>
                                 </div>
                                 <div class="rounded-circle p-2" style="background-color: var(--sage-green); color: var(--emerald-green);">
                                     <i class="bi bi-cash-stack fs-5"></i>
@@ -320,7 +320,7 @@
                                         {% endif %}
                                     </div>
 
-                                    <p class="text-muted small mb-3" style="height: 38px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                                    <p class="text-muted small mb-3" style="min-height: 44px; line-height: 1.45; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
                                         {{ c.description or 'No detailed description provided for this campaign.' }}
                                     </p>
 

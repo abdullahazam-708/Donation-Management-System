@@ -303,41 +303,41 @@
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-theme-head">
                                 <tr>
-                                    <th class="ps-4">Donation ID</th>
+                                    <th class="ps-3">Donation ID</th>
                                     <th>Donor Name</th>
                                     <th>Campaign Name</th>
                                     <th>Donation Amount</th>
                                     <th>Donation Date</th>
                                     <th>Payment Method</th>
                                     <th>Donation Status</th>
-                                    <th class="text-end pe-4">Actions</th>
+                                    <th class="text-end pe-3">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody style="font-size: 0.92rem;">
+                            <tbody style="font-size: 0.86rem;">
                                 {% if donations %}
                                     {% for dn in donations %}
                                     <tr>
-                                        <td class="ps-4 fw-bold" style="color: var(--emerald-green);">#{{ dn.donation_id }}</td>
-                                        <td class="fw-semibold">
+                                        <td class="ps-3 fw-bold" style="color: var(--emerald-green);">#{{ dn.donation_id }}</td>
+                                        <td class="fw-semibold text-nowrap">
                                             <div class="d-flex align-items-center gap-2">
                                                 <i class="bi bi-person-circle text-muted"></i>
                                                 <span>{{ dn.donor_name }}</span>
                                             </div>
                                         </td>
                                         <td>
-                                            <span class="badge px-2 py-1" style="background-color: var(--sage-green); color: var(--emerald-green); font-weight: 600;">
+                                            <span class="badge px-2 py-1 d-inline-block text-truncate align-middle" style="background-color: var(--sage-green); color: var(--emerald-green); font-weight: 600; max-width: 145px;" title="{{ dn.campaign_name }}">
                                                 {{ dn.campaign_name }}
                                             </span>
                                         </td>
-                                        <td class="fw-bold" style="color: var(--dark-charcoal);">
+                                        <td class="fw-bold text-nowrap" style="color: var(--dark-charcoal);">
                                             PKR {{ "{:,.2f}".format(dn.donation_amount) }}
                                         </td>
-                                        <td>
-                                            <span class="badge bg-light text-muted border">
+                                        <td class="text-nowrap">
+                                            <span class="badge bg-light text-muted border" style="font-size: 0.74rem;">
                                                 {{ dn.donation_date_str }}
                                             </span>
                                         </td>
-                                        <td>
+                                        <td class="text-nowrap">
                                             <span class="small text-muted">
                                                 <i class="bi bi-credit-card me-1"></i>{{ dn.payment_method }}
                                             </span>
@@ -357,7 +357,7 @@
                                                 </span>
                                             {% endif %}
                                         </td>
-                                        <td class="text-end pe-4">
+                                        <td class="text-end pe-3 text-nowrap">
                                             <div class="btn-group btn-group-sm">
                                                 <button type="button" class="btn btn-action-view" onclick="viewDonation({{ dn.donation_id }})" title="View Details">
                                                     <i class="bi bi-eye"></i>

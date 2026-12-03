@@ -287,14 +287,14 @@
                         <table class="table table-hover align-middle mb-0" id="beneficiariesTable">
                             <thead class="table-theme-head">
                                 <tr>
-                                    <th class="ps-4" style="width: 110px;">Beneficiary ID</th>
+                                    <th class="ps-3">Beneficiary ID</th>
                                     <th>Full Name</th>
                                     <th>Contact Number</th>
                                     <th>Address</th>
                                     <th>Category</th>
                                     <th>Assistance Required</th>
                                     <th>Registration Date</th>
-                                    <th class="text-center pe-4" style="width: 140px;">Actions</th>
+                                    <th class="text-center pe-3">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -302,28 +302,28 @@
                                     {% for b in beneficiaries %}
                                     <tr>
                                         <!-- Beneficiary ID -->
-                                        <td class="ps-4 fw-semibold text-muted">
+                                        <td class="ps-3 fw-semibold text-muted">
                                             #{{ b.beneficiary_id }}
                                         </td>
 
                                         <!-- Full Name -->
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="rounded-circle d-flex align-items-center justify-content-center me-2 text-white fw-bold shadow-sm" style="width: 34px; height: 34px; background: linear-gradient(135deg, var(--emerald-green), #0f4835); font-size: 0.85rem;">
+                                                <div class="rounded-circle d-flex align-items-center justify-content-center me-2 text-white fw-bold shadow-sm flex-shrink-0" style="width: 32px; height: 32px; background: linear-gradient(135deg, var(--emerald-green), #0f4835); font-size: 0.82rem;">
                                                     {{ b.full_name[0]|upper }}
                                                 </div>
-                                                <div class="fw-bold text-dark">{{ b.full_name }}</div>
+                                                <div class="fw-bold text-dark text-nowrap">{{ b.full_name }}</div>
                                             </div>
                                         </td>
 
                                         <!-- Contact Number -->
                                         <td>
-                                            <span class="text-nowrap"><i class="bi bi-telephone me-1 text-muted"></i>{{ b.contact_number }}</span>
+                                            <span class="text-nowrap small"><i class="bi bi-telephone me-1 text-muted"></i>{{ b.contact_number }}</span>
                                         </td>
 
                                         <!-- Address -->
                                         <td>
-                                            <span class="d-inline-block text-truncate" style="max-width: 180px;" title="{{ b.address }}">
+                                            <span class="d-inline-block text-truncate" style="max-width: 115px;" title="{{ b.address }}">
                                                 <i class="bi bi-geo-alt me-1 text-muted"></i>{{ b.address }}
                                             </span>
                                         </td>
@@ -359,18 +359,18 @@
 
                                         <!-- Assistance Required -->
                                         <td>
-                                            <span class="d-inline-block text-truncate" style="max-width: 200px;" title="{{ b.assistance_required }}">
+                                            <span class="d-inline-block text-truncate" style="max-width: 120px;" title="{{ b.assistance_required }}">
                                                 {{ b.assistance_required }}
                                             </span>
                                         </td>
 
                                         <!-- Registration Date -->
                                         <td>
-                                            <span class="text-muted small">{{ b.reg_date_str }}</span>
+                                            <span class="text-muted text-nowrap" style="font-size: 0.76rem;">{{ b.reg_date_str }}</span>
                                         </td>
 
                                         <!-- Actions -->
-                                        <td class="text-center pe-4">
+                                        <td class="text-center pe-3 text-nowrap">
                                             <div class="btn-group btn-group-sm" role="group">
                                                 <button type="button" class="btn btn-action-view" onclick="viewBeneficiary({{ b.beneficiary_id }})" title="View Details">
                                                     <i class="bi bi-eye"></i>
